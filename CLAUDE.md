@@ -2,38 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Commands
+@AGENTS.md
 
-Package manager is pnpm (`pnpm-lock.yaml`). Node >= 22.23.4.
+All shared rules live in `AGENTS.md`, imported above. Add new project rules there, and keep this file for Claude Code specifics only.
 
-- `pnpm dev` — dev server. AGENTS.md requires background mode: `pnpm astro dev --background`, then `pnpm astro dev status | logs | stop`.
-- `pnpm build` — production build to `dist/`.
-- `pnpm preview` — serve the built `dist/`.
-- `pnpm lint` — runs `oxlint .` then `eslint .`. Subsets: `pnpm lint:ox`, `pnpm lint:eslint`.
-- `pnpm format` / `pnpm format:check` — oxfmt write / check.
+## Claude Code
 
-There is no test runner configured. There is no single-test command to run.
+- Invoke the skills named in `AGENTS.md` with the Skill tool. `.claude/skills/` symlinks to `.agents/skills/`, so edit or update skills in one place only.
 
-## Lint and format setup
+### Subagents
 
-- `.oxfmtrc.json` — formatter (printWidth 100, single quotes, trailing commas).
-- `.oxlintrc.json` — oxlint with `eslint-plugin-better-tailwindcss` loaded through `jsPlugins`.
-- `eslint.config.mjs` — flat config: JS and typescript-eslint recommended, `eslint-plugin-astro` for `.astro` files, and the better-tailwindcss recommended rules.
-- Tailwind rules read `src/styles/global.css` (`@import "tailwindcss";`) as the v4 entry point. Tailwind is installed but not yet used by the site.
-- `better-tailwindcss/no-unknown-classes` is a warning on purpose: `src/components/Welcome.astro` uses starter-template classes (`button`, `box`) that are not Tailwind. Raise it to error after those are replaced.
-
-## Architecture
-
-This is a minimal Astro 7 site (`astro.config.mjs`, `tsconfig.json` extends `astro/tsconfigs/strict`). Routing is file-based from `src/pages/`:
-
-- `src/pages/index.astro` is the only route. It renders the `Welcome` component inside the `Layout`.
-- `src/layouts/Layout.astro` is the HTML shell (head, `<slot />`, global body/html reset). Its `<title>` is still the starter default "Astro Basics".
-- `src/components/Welcome.astro` is starter content, meant to be replaced.
-- `src/styles/global.css` is the Tailwind entry point, referenced only by lint config.
-- `public/` holds static assets served from the root; `src/assets/` holds assets imported by components.
-
-`.agents/skills/` contains vendored agent skills (antislop, antislop-ui, antislop-pixel, modern-web-guidance and others) that guide UI and web work. `skills-lock.json` pins them. Treat them as reference material, not project code.
-
-## Conventions
-
-- `AGENTS.md` lists the Astro docs to consult before adding pages, routes, middleware, framework components, content collections, i18n, or styling.
+- Use subagents with model `haiku` (Haiku 5.5, `claude-haiku-5-5`) for all Agent tool invocations.
+- Delegate extensive code searches, cross-file investigations, root-cause analysis of errors or logs, and diff reviews to subagents.
+- Ask the subagent to return a concise report of the findings: exact file and symbol paths, and actionable next steps. Don't request a raw file dump.
+- You can use the `context-mode` tool to get the context from the results of the tool calling to make it more concise.
