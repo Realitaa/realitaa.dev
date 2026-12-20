@@ -68,34 +68,30 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
       // A departing page has faded behind the airplane (courier.ts), so there titles stay put.
       addEventListener('pageswap', (event) => {
         const root = document.documentElement;
-        root.toggleAttribute('data-left', true);
         if (event.viewTransition && event.activation && !root.hasAttribute('data-departing')) {
           nameTitle(event.activation.entry.url, location.href);
         }
       });
-      const restore = () => {
-        const root = document.documentElement;
-        root.removeAttribute('data-left');
-        root.removeAttribute('data-departing');
-        const courier = document.querySelector('[data-courier]');
-        if (courier) courier.hidden = true;
-      };
-      addEventListener('pageshow', (event) => event.persisted && restore());
       addEventListener('pagereveal', async (event) => {
-        restore();
         // Also runs when the back button restores a page, so clear what the last visit left behind.
         for (const title of document.querySelectorAll('[data-title]')) {
           title.style.viewTransitionName = '';
         }
         const root = document.documentElement;
-        root.toggleAttribute('data-transitioned', Boolean(event.viewTransition));
-        if (event.viewTransition) {
-          root.toggleAttribute('data-arriving', true);
-          const arrived = () => {
-            root.removeAttribute('data-arriving');
+        root.removeAttribute('data-departing');
+        root.removeAttribute('data-courier-live');
+        // The airplane is on its way here: the one in the header waits until it lands (courier.ts).
+        const landing = Boolean(event.viewTransition) || sessionStorage.getItem('courier') !== null;
+        root.toggleAttribute('data-transitioned', landing);
+        root.toggleAttribute('data-landing', landing);
+        document.querySelector('[data-courier]').hidden = !landing;
+        if (landing) {
+          dispatchEvent(new Event('plane-landing'));
+          setTimeout(() => {
+            if (root.hasAttribute('data-courier-live')) return;
+            root.removeAttribute('data-landing');
             dispatchEvent(new Event('plane-arrived'));
-          };
-          event.viewTransition.finished.then(arrived, arrived);
+          }, 4000);
         }
         const from = window.navigation?.activation?.from?.url;
         if (!event.viewTransition || !from) return;
@@ -113,7 +109,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
       }
     </style>
     {/* The airplane lands once the page is there, so the first frame waits for the content. */}
-    <link rel="expect" href="#main" blocking="render" />
+    <link rel="expect" href="#courier" blocking="render" />
     {/* Starts loading a page when its link is hovered or pressed. */}
     <script
       is:inline

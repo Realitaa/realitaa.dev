@@ -239,14 +239,9 @@
  * heading. Browsers without support simply load the page. Layout.astro turns the transitions on.
  */
 
-[data-plane-stage],
-[data-courier] {
-  view-transition-name: paper-plane;
-}
-
-/* Only the airplane in the middle of the screen leaves a page, never the one in its header. */
-[data-left] [data-plane-stage] {
-  view-transition-name: none;
+/* Waits for the airplane that is about to land in it. */
+[data-landing] [data-plane-stage] {
+  visibility: hidden;
 }
 
 [data-departing] body > :is(main, footer) {
@@ -261,30 +256,21 @@
 
 ::view-transition-group(paper-plane) {
   z-index: 1;
-  animation-duration: 700ms;
-  animation-timing-function: cubic-bezier(0.45, 0.05, 0.2, 1);
+  animation: none;
 }
 
-/* An arc on top of the straight move, so it flies instead of sliding. */
-::view-transition-image-pair(paper-plane) {
-  animation: flight-arc 700ms ease-in-out;
-}
-
-/* Both pictures show the same airplane, so one quickly takes over from the other. */
-::view-transition-old(paper-plane),
 ::view-transition-new(paper-plane) {
-  animation-duration: 160ms;
-  /* The arc above resets the inherited fill, and the old picture would come back. */
-  animation-fill-mode: both;
+  animation: none;
 }
 
-::view-transition-new(paper-plane):only-child {
-  animation: fly-in 700ms cubic-bezier(0.2, 0.6, 0.2, 1);
+/* The last picture of the old page stays until the new page draws the airplane itself. */
+::view-transition-old(paper-plane) {
+  animation: hold 4s;
 }
 
-/* The next page has no place for it in view. */
-::view-transition-old(paper-plane):only-child {
-  animation: fly-out 700ms cubic-bezier(0.5, 0, 0.8, 0.6) both;
+[data-courier-live]::view-transition-old(paper-plane) {
+  opacity: 0;
+  animation: none;
 }
 
 ::view-transition-group(title) {
@@ -307,20 +293,9 @@
   width: fit-content;
 }
 
-@keyframes fly-in {
-  from {
-    transform: translate(-100vw, 12vh) rotate(-6deg);
-  }
-}
-
-@keyframes fly-out {
+@keyframes hold {
+  from,
   to {
-    transform: translate(90vw, -50vh) rotate(-8deg);
-  }
-}
-
-@keyframes flight-arc {
-  50% {
-    transform: translateY(-70px) rotate(-9deg);
+    opacity: 1;
   }
 }

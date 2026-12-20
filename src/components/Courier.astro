@@ -1,26 +1,23 @@
 ---
-import RestingPlane from './RestingPlane.astro';
+import PlaneColorProbes from './PlaneColorProbes.astro';
 ---
 
 {/*
-  The airplane between two pages. It leaves the clicked link, waits in the middle of the screen while
-  the next page loads, and from there the page transition takes it to its place (global.css).
+  The airplane between two pages (courier.ts). It leaves the clicked link, waits in the middle of the
+  screen while the next page loads, and lands in that page's header.
 */}
-<div data-courier hidden aria-hidden="true">
-  <RestingPlane class="w-full" />
+<div id="courier" data-courier hidden aria-hidden="true">
+  <canvas class="block size-full"></canvas>
+  <PlaneColorProbes />
 </div>
 
 <style>
-  /* The airplane sits right of and above the middle of its box, so the box makes up for it. */
   [data-courier] {
-    --width: min(420px, 78vw);
     position: fixed;
-    top: calc(50% - var(--width) * 0.281);
-    left: calc(50% - var(--width) * 0.669);
+    inset: 0;
     z-index: 50;
-    width: var(--width);
     pointer-events: none;
-    transform-origin: 66.9% 37.5%;
+    view-transition-name: paper-plane;
   }
 
   [data-courier][hidden] {

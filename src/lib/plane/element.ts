@@ -13,7 +13,7 @@ const CENTRE = [-0.85, -0.52];
  * trail, and nothing to throw. With `data-rest` it only skips the arrival. With `data-passes` it crosses the whole band every few seconds; its
  * box then only sets the size.
  */
-class LivePlane extends HTMLElement {
+export class LivePlane extends HTMLElement {
   #scene: PlaneScene | null = null;
   #flight!: Flight;
   #passes: typeof import('./passes') | null = null;
@@ -30,6 +30,8 @@ class LivePlane extends HTMLElement {
   #onScreen = false;
   #loading = false;
   #failed = false;
+  /** Another airplane is about to land here, so this one stays out of sight. */
+  #held = false;
   #reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   #find<T extends HTMLElement>(selector: string): T {
@@ -78,6 +80,24 @@ class LivePlane extends HTMLElement {
     );
     this.#band.addEventListener('pointerleave', () => (this.#pointer = [0, 0]), { signal });
 
+    if (this.querySelector('[data-plane-stage]') ?? this.closest('[data-plane-stage]')) {
+      const hold = () => {
+        this.#held = true;
+        this.#throwing = null;
+        this.#find('[data-plane-canvas]').classList.add('invisible');
+        this.#update();
+      };
+      if (document.documentElement.hasAttribute('data-landing')) hold();
+      window.addEventListener('plane-landing', hold, { signal });
+      window.addEventListener(
+        'plane-arrived',
+        () => {
+          if (this.#held) this.take(this.#time);
+        },
+        { signal },
+      );
+    }
+
     // The browser photographs the page for the transition, so the canvas needs a fresh frame.
     window.addEventListener('pageswap', () => this.#draw(), { signal });
     window.addEventListener('pageshow', () => this.#update(), { signal });
@@ -87,6 +107,20 @@ class LivePlane extends HTMLElement {
     this.#cleanup.abort();
     for (const observer of this.#observers) observer.disconnect();
     cancelAnimationFrame(this.#frame);
+  }
+
+  /** Whether it can take over from the airplane that lands in it (courier.ts). */
+  get ready() {
+    return this.#scene !== null || this.#failed || this.#reduced.matches;
+  }
+
+  /** Goes on where the landed airplane stopped. Time sets the pose and the trail. */
+  take(time: number) {
+    this.#held = false;
+    this.#time = time;
+    this.#lean = [0, 0];
+    this.#update();
+    this.#draw();
   }
 
   #showStill(still: boolean) {
@@ -103,13 +137,6 @@ class LivePlane extends HTMLElement {
       this.hasAttribute('data-passes') ? import('./passes') : null,
     ]);
     this.#passes = passes;
-    // The hero draws outside the box that a page transition moves, so it waits for the landing.
-    const root = document.documentElement;
-    if (this.querySelector('[data-plane-stage]') && root.hasAttribute('data-arriving')) {
-      await new Promise((resolve) => {
-        window.addEventListener('plane-arrived', resolve, { once: true });
-      });
-    }
     const canvas = this.#find<HTMLCanvasElement>('[data-plane-canvas]');
     const scene = createPlaneScene(canvas, readColors(this));
     this.#loading = false;
@@ -168,13 +195,14 @@ class LivePlane extends HTMLElement {
     const allowed = !this.#reduced.matches && !this.#failed;
     const live = allowed && this.#scene !== null;
     // Until the scene is ready the stylesheet decides whether the still drawing shows.
-    if (live || !allowed) this.#showStill(!live);
+    if (!this.#held && (live || !allowed)) this.#showStill(!live);
     const controls = this.querySelector<HTMLElement>('[data-plane-controls]');
     if (controls) controls.hidden = !live;
 
     if (allowed && this.#onScreen && !this.#scene && !this.#loading) void this.#start();
 
     cancelAnimationFrame(this.#frame);
+    if (this.#held) return;
     if (live && this.#onScreen && !document.hidden) {
       this.#last = performance.now();
       this.#frame = requestAnimationFrame(this.#tick);
