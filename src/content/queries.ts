@@ -31,9 +31,3 @@ export async function getCredentials(locale: Locale): Promise<CollectionEntry<'c
         byOrder(a, b) || (b.data.issueDate?.valueOf() ?? 0) - (a.data.issueDate?.valueOf() ?? 0),
     );
 }
-
-export async function getNotes(locale: Locale): Promise<CollectionEntry<'notes'>[]> {
-  const all = await getCollection('notes');
-  assertLocalizedEntries('notes', all);
-  return all.filter(({ data }) => data.locale === locale && !data.draft).toSorted(byOrder);
-}

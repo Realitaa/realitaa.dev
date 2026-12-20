@@ -219,7 +219,7 @@ The motif changes form with the content. Do not repeat the same plane in every s
 | Hero                | 3D plane in flight with a dashed, sweeping trail          |
 | Selected work       | A small plane following one dashed path past each project |
 | Engineering domains | Dashed headings fanning out from one starting point       |
-| Engineering notes   | A sheet that folds into the plane as the reader scrolls   |
+| Technologies        | Logos circling the live hero plane, fainter further out   |
 | Writing             | Dashed underline on hover                                 |
 | Credentials         | Rules with a folded corner                                |
 | Contact, 404        | The plane leaving the page                                |
@@ -307,11 +307,13 @@ No pill shapes.
 - `standard` (200ms): small image transitions, mobile menu.
 - Beyond CSS transitions, only the airplane moves:
   - Hero: it flies in once, drifts, leans towards the mouse, and can be thrown with a button.
-  - Project route and folding sheet: driven by scroll position, never by time. Scrolling itself is never altered.
+  - Project route: driven by scroll position, never by time. Scrolling itself is never altered.
+  - Technologies: rings of logos turn slowly clockwise, stop under the pointer, and stand still under reduced motion.
   - Domain headings and the departure in Contact: CSS scroll-driven, static where unsupported.
   - Page transitions: the plane between `[data-plane-stage]` elements, and a clicked title into its heading. Plain navigation where unsupported.
 - Hero plane: calm drift with no visible repeat. It runs only while on screen in a visible tab, and stays a still drawing under reduced motion.
 - No scroll hijacking, parallax, custom cursors, loading screens, or other loops.
+- Links rest in `link` (`#85684e` / `#629fce`) with a faint underline. On hover the text brightens and a bright line fills in from the left (`link-line`).
 - Under `prefers-reduced-motion: reduce`, remove movement; keep instant state changes. The hero then shows the static SVG of the same plane, as it does without WebGL or JavaScript.
 
 ## Voice & Content Strategy

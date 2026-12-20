@@ -1,0 +1,190 @@
+---
+import { Icon } from 'astro-icon/components';
+import { technologies } from '../../data';
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+import PaperPlane from '../PaperPlane.astro';
+import PlaneColorProbes from '../PlaneColorProbes.astro';
+import SectionHeading from '../SectionHeading.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+/** Diameter and logo size in percent of the stage, and seconds per turn. Outer rings are slower. */
+const shapes = [
+  { diameter: 45, size: 9.5, seconds: 90 },
+  { diameter: 70, size: 8.5, seconds: 130 },
+  { diameter: 93, size: 7, seconds: 180 },
+];
+
+const rings = technologies.map((ring, index) => {
+  const { diameter, size, seconds } = shapes[index];
+  return {
+    level: index + 1,
+    style: `--diameter:${diameter}%;--size:${((size / diameter) * 100).toFixed(2)}%;--turn:${seconds}s`,
+    items: ring.map(({ name, icon }, i) => {
+      // Each ring starts at a different angle, so logos do not line up into spokes.
+      const angle = ((i + index * 0.37) / ring.length) * Math.PI * 2;
+      return {
+        name,
+        icon,
+        style: `left:${(50 + 50 * Math.sin(angle)).toFixed(2)}%;top:${(50 - 50 * Math.cos(angle)).toFixed(2)}%`,
+      };
+    }),
+  };
+});
+---
+
+<section
+  aria-labelledby="tech-title"
+  class="page-gutter grid items-center gap-10 overflow-x-clip lg:grid-cols-[4fr_7fr]"
+>
+  <SectionHeading
+    id="tech-title"
+    title={t(locale, 'home.tech.title')}
+    lede={t(locale, 'home.tech.lede')}
+  />
+  <div data-orbit data-plane-band class="relative mx-auto aspect-square w-full max-w-[640px]">
+    <canvas
+      data-plane-canvas
+      aria-hidden="true"
+      class="pointer-events-none invisible absolute inset-0 size-full"
+    ></canvas>
+    {/* The hero airplane again, smaller. It hovers the same way. */}
+    <live-plane data-hover class="absolute inset-0 m-auto block aspect-4/3 h-fit w-[44%]">
+      <div data-plane-still>
+        <PaperPlane pose="centered" />
+      </div>
+      <PlaneColorProbes />
+    </live-plane>
+    {rings.map(({ level, style, items }) => (
+      <ul data-ring={level} style={style} class="absolute inset-0 m-auto rounded-full">
+        {items.map(({ name, icon, style: position }) => (
+          <li data-tech style={position}>
+            <span data-upright>
+              <Icon name={icon} data-logo class="size-full" />
+              <span data-name class="type-meta">
+                {name}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</section>
+
+<style>
+  [data-ring] {
+    width: var(--diameter);
+    height: var(--diameter);
+    /* Only the logos take the pointer, or the outer ring would cover the inner ones. */
+    pointer-events: none;
+    border: 1px dashed color-mix(in srgb, var(--color-primary) var(--line), transparent);
+  }
+
+  /* The further out, the fainter. */
+  [data-ring='1'] {
+    --line: 55%;
+    --light: 1;
+    --tint: 1;
+  }
+
+  [data-ring='2'] {
+    --line: 35%;
+    --light: 0.65;
+    --tint: 0.8;
+  }
+
+  [data-ring='3'] {
+    --line: 20%;
+    --light: 0.35;
+    --tint: 0.55;
+  }
+
+  [data-tech] {
+    position: absolute;
+    width: var(--size);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    pointer-events: auto;
+  }
+
+  [data-upright] {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-logo] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--color-text);
+    opacity: var(--light);
+    filter: saturate(var(--tint));
+    transition:
+      opacity 200ms ease-out,
+      filter 200ms ease-out;
+  }
+
+  [data-name] {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 50%;
+    z-index: 1;
+    padding: 2px 6px;
+    white-space: nowrap;
+    color: var(--color-text);
+    background-color: var(--color-surface-strong);
+    border-radius: 4px;
+    opacity: 0;
+    translate: -50% 0;
+    pointer-events: none;
+    transition: opacity 200ms ease-out;
+  }
+
+  [data-tech]:hover {
+    z-index: 1;
+
+    & [data-logo] {
+      opacity: 1;
+      filter: none;
+    }
+
+    & [data-name] {
+      opacity: 1;
+    }
+  }
+
+  /* Clockwise. Each logo turns back at the same speed, so it stays upright. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-ring] {
+      animation: orbit var(--turn) linear infinite;
+    }
+
+    [data-upright] {
+      animation: orbit var(--turn) linear infinite reverse;
+    }
+
+    [data-orbit]:hover :is([data-ring], [data-upright]) {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes orbit {
+    to {
+      rotate: 360deg;
+    }
+  }
+</style>
+
+<script>
+  import { defineLivePlane } from '../../lib/plane/element';
+
+  defineLivePlane();
+</script>

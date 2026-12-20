@@ -1,10 +1,12 @@
 // @ts-check
+import icon from 'astro-icon';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
   output: 'static',
+  integrations: [icon()],
   site: 'https://realitaa.dev',
   // Downloaded at build time and served from dist/, so no third-party request at runtime.
   fonts: [

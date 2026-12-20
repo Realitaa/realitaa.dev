@@ -89,17 +89,4 @@ const credentials = defineCollection({
     }),
 });
 
-/** Short engineering notes. They render in full on the homepage and have no route of their own. */
-const notes = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/notes', generateId: pathId }),
-  schema: z.object({
-    title: z.string().min(1),
-    translationKey,
-    locale,
-    draft: z.boolean(),
-    placeholder,
-    order: z.number().int().optional(),
-  }),
-});
-
-export const collections = { projects, writing, credentials, notes };
+export const collections = { projects, writing, credentials };

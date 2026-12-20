@@ -9,26 +9,20 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const control =
-  'min-h-11 px-2 text-[0.8125rem] underline decoration-1 underline-offset-4 hover:decoration-2';
 ---
 
-<hero-plane class="relative block aspect-4/3 w-full">
+<live-plane class="relative block aspect-4/3 w-full">
   {/* Page transitions start and land here. */}
-  <div data-plane-stage class="absolute inset-0">
+  <div data-plane-stage data-plane-still class="absolute inset-0">
     <PaperPlane pose="hero" />
   </div>
   <PlaneColorProbes />
   <div data-plane-controls hidden class="absolute right-0 bottom-0 z-10 flex gap-3 lg:right-10">
-    <button
-      type="button"
-      data-plane-throw
-      class:list={[control, 'font-medium text-primary hover:text-primary-hover active:text-text']}
-    >
+    <button type="button" data-plane-throw class="text-action px-0 text-[0.8125rem]">
       {t(locale, 'hero.throw')}
     </button>
   </div>
-</hero-plane>
+</live-plane>
 
 <style>
   [data-plane-controls][hidden] {
@@ -41,7 +35,7 @@ const control =
    * skips the wait, because the airplane is already on its way.
    */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    :global(html:not([data-transitioned])) hero-plane:not([data-settled]) [data-plane-stage] {
+    :global(html:not([data-transitioned])) live-plane:not([data-settled]) [data-plane-stage] {
       animation: still-fallback 1ms 2.5s both;
     }
   }
@@ -57,182 +51,7 @@ const control =
 </style>
 
 <script>
-  import { onThemeChange, readColors } from '../../lib/plane/live';
-  import type { PlaneScene } from '../../lib/plane/scene';
+  import { defineLivePlane } from '../../lib/plane/element';
 
-  type Flight = typeof import('../../lib/plane/flight');
-
-  class HeroPlane extends HTMLElement {
-    #scene: PlaneScene | null = null;
-    #flight!: Flight;
-    #cleanup = new AbortController();
-    #observers: { disconnect(): void }[] = [];
-    #frame = 0;
-    #last = 0;
-    #time = 0;
-    /** Seconds into the current throw, or null at rest. */
-    #throwing: number | null = null;
-    #pointer: [number, number] = [0, 0];
-    #lean: [number, number] = [0, 0];
-    #onScreen = false;
-    #loading = false;
-    #failed = false;
-    #reduced = matchMedia('(prefers-reduced-motion: reduce)');
-
-    #find<T extends HTMLElement>(selector: string): T {
-      return (this.querySelector<T>(selector) ?? this.#hero.querySelector<T>(selector))!;
-    }
-
-    get #hero() {
-      return this.closest<HTMLElement>('[data-hero]')!;
-    }
-
-    connectedCallback() {
-      const { signal } = this.#cleanup;
-      const visibility = new IntersectionObserver(([entry]) => {
-        this.#onScreen = entry.isIntersecting;
-        this.#update();
-      });
-      visibility.observe(this.#hero);
-      this.#observers.push(visibility);
-      document.addEventListener('visibilitychange', () => this.#update(), { signal });
-      this.#reduced.addEventListener('change', () => this.#update(), { signal });
-
-      this.#find('[data-plane-throw]').addEventListener(
-        'click',
-        () => {
-          this.#throwing ??= 0;
-          this.#update();
-        },
-        { signal },
-      );
-
-      this.#hero.addEventListener(
-        'pointermove',
-        (event) => {
-          if (event.pointerType !== 'mouse') return;
-          const box = this.#hero.getBoundingClientRect();
-          this.#pointer = [
-            ((event.clientX - box.left) / box.width) * 2 - 1,
-            1 - ((event.clientY - box.top) / box.height) * 2,
-          ];
-        },
-        { signal, passive: true },
-      );
-      this.#hero.addEventListener('pointerleave', () => (this.#pointer = [0, 0]), { signal });
-
-      // The browser photographs the still drawing for the page transition, not the canvas.
-      window.addEventListener('pageswap', () => this.#showStill(true), { signal });
-      window.addEventListener('pageshow', () => this.#update(), { signal });
-    }
-
-    disconnectedCallback() {
-      this.#cleanup.abort();
-      for (const observer of this.#observers) observer.disconnect();
-      cancelAnimationFrame(this.#frame);
-    }
-
-    #showStill(still: boolean) {
-      this.toggleAttribute('data-settled', true);
-      this.#find('[data-plane-canvas]').classList.toggle('invisible', still);
-      this.#find('[data-plane-stage]').classList.toggle('invisible', !still);
-    }
-
-    async #start() {
-      this.#loading = true;
-      const [{ createPlaneScene }, flight] = await Promise.all([
-        import('../../lib/plane/scene'),
-        import('../../lib/plane/flight'),
-      ]);
-      const canvas = this.#find<HTMLCanvasElement>('[data-plane-canvas]');
-      const scene = createPlaneScene(canvas, readColors(this));
-      this.#loading = false;
-      this.#flight = flight;
-      if (!scene) {
-        this.#failed = true;
-        this.#update();
-        return;
-      }
-      this.#scene = scene;
-      if (!document.documentElement.hasAttribute('data-transitioned')) {
-        this.#throwing = flight.ARRIVAL_START;
-      }
-
-      const { signal } = this.#cleanup;
-      const size = new ResizeObserver(() => {
-        const band = this.#hero.getBoundingClientRect();
-        const box = this.getBoundingClientRect();
-        scene.stage.resize({
-          width: band.width,
-          height: band.height,
-          centerX: box.left - band.left + box.width / 2,
-          centerY: box.top - band.top + box.height / 2,
-          stage: box.height,
-        });
-        this.#draw();
-      });
-      size.observe(this.#hero);
-      size.observe(this);
-      this.#observers.push(size);
-
-      onThemeChange(() => {
-        scene.stage.colors = readColors(this);
-        this.#draw();
-      }, signal);
-
-      canvas.addEventListener(
-        'webglcontextlost',
-        () => {
-          this.#failed = true;
-          this.#scene = null;
-          this.#update();
-        },
-        { signal },
-      );
-      this.#update();
-    }
-
-    #update() {
-      const allowed = !this.#reduced.matches && !this.#failed;
-      const live = allowed && this.#scene !== null;
-      // Until the scene is ready the stylesheet decides whether the still drawing shows.
-      if (live || !allowed) this.#showStill(!live);
-      this.#find('[data-plane-controls]').hidden = !live;
-
-      if (allowed && this.#onScreen && !this.#scene && !this.#loading) void this.#start();
-
-      cancelAnimationFrame(this.#frame);
-      if (live && this.#onScreen && !document.hidden) {
-        this.#last = performance.now();
-        this.#frame = requestAnimationFrame(this.#tick);
-      }
-    }
-
-    #draw() {
-      const scene = this.#scene;
-      if (!scene) return;
-      const { edges } = scene.stage;
-      scene.draw(this.#flight.flightAt(this.#throwing, this.#time, this.#lean, edges), this.#time);
-    }
-
-    #tick = (now: number) => {
-      // Clamped so a throttled tab resumes where it stopped instead of jumping ahead.
-      const step = Math.min(0.05, Math.max(0, now - this.#last) / 1000);
-      this.#last = now;
-      this.#time += step;
-      if (this.#throwing !== null) {
-        this.#throwing += step;
-        if (this.#throwing >= this.#flight.THROW_DURATION) this.#throwing = null;
-      }
-      const ease = 1 - Math.exp(-step * 3.5);
-      this.#lean = [
-        this.#lean[0] + (this.#pointer[0] - this.#lean[0]) * ease,
-        this.#lean[1] + (this.#pointer[1] - this.#lean[1]) * ease,
-      ];
-      this.#draw();
-      this.#frame = requestAnimationFrame(this.#tick);
-    };
-  }
-
-  customElements.define('hero-plane', HeroPlane);
+  defineLivePlane();
 </script>

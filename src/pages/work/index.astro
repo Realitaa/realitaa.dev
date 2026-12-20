@@ -49,10 +49,7 @@ const categories = [...new Set(projects.map(({ data }) => data.category))];
             <p class="type-meta">{data.category}</p>
             <div class="flex flex-wrap items-center gap-3">
               <h2 data-title={`/work/${data.slug}`} class="type-h2">
-                <a
-                  href={`/work/${data.slug}`}
-                  class="text-primary decoration-dashed decoration-1 underline-offset-[6px] group-hover:underline after:absolute after:inset-0 active:text-primary-hover"
-                >
+                <a href={`/work/${data.slug}`} class="link-line after:absolute after:inset-0">
                   {data.title}
                 </a>
               </h2>

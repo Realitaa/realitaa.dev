@@ -44,7 +44,7 @@ const headings = domains.map((_, index) => ((index + 0.5) / domains.length) * 10
     </svg>
     <ul class="grid auto-rows-fr">
       {domains.map(({ name, summary }) => (
-        <li data-domain class="flex items-center gap-4 py-5">
+        <li data-domain class="flex items-center gap-4 rounded-md py-5 lg:-mx-4 lg:px-4">
           <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-primary" aria-hidden="true">
             <path
               d="M23 12L3 3l4 9z"
@@ -70,8 +70,32 @@ const headings = domains.map((_, index) => ((index + 0.5) / domains.length) * 10
 </section>
 
 <style>
-  [data-domain] svg {
-    transition: transform 200ms ease-out;
+  [data-domain] {
+    transition: background-color 200ms ease-out;
+
+    & svg {
+      transition: transform 200ms ease-out;
+    }
+
+    & h3 {
+      transition: color 200ms ease-out;
+    }
+
+    & p {
+      transition: color 200ms ease-out;
+    }
+
+    &:hover {
+      background-color: var(--color-surface-strong);
+
+      & h3 {
+        color: var(--color-primary);
+      }
+
+      & p {
+        color: var(--color-text);
+      }
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

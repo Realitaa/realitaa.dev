@@ -32,9 +32,9 @@ const en = {
   'home.domains.title': 'Areas I explore',
   'home.domains.lede':
     'I do not follow one straight line. These are the directions I keep returning to.',
-  'home.notes.title': 'Notes behind the builds',
-  'home.notes.lede':
-    'A paper airplane flies better after a few careful folds. These notes record mine: small experiments, and what each one changed.',
+  'home.tech.title': 'Tools in orbit',
+  'home.tech.lede':
+    'What I build with. Languages and styling fly closest to the airplane, then frameworks, then the services and tools around them.',
   'home.writing.title': 'Recent writing',
   'home.writing.all': 'Read all articles',
   'home.credentials.title': 'Education and credentials',
@@ -146,9 +146,9 @@ export const ui = {
     'home.domains.title': 'Bidang yang saya jelajahi',
     'home.domains.lede':
       'Saya tidak mengikuti satu garis lurus. Inilah arah yang selalu saya datangi lagi.',
-    'home.notes.title': 'Catatan di balik karya',
-    'home.notes.lede':
-      'Pesawat kertas terbang lebih baik setelah beberapa lipatan yang teliti. Catatan ini merekam lipatan saya: eksperimen kecil dan apa yang berubah karenanya.',
+    'home.tech.title': 'Perkakas yang mengorbit',
+    'home.tech.lede':
+      'Yang saya pakai untuk membangun. Bahasa dan styling terbang paling dekat dengan pesawat, lalu framework, lalu layanan dan alat di sekitarnya.',
     'home.writing.title': 'Tulisan terbaru',
     'home.writing.all': 'Baca semua artikel',
     'home.credentials.title': 'Pendidikan dan kredensial',

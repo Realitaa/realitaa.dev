@@ -141,7 +141,8 @@ export function orientation(yaw: number, pitch: number, roll: number, tilt: numb
 }
 
 /**
- * The resting view: from behind, above, and to the right of the airplane, as it flies away. Shared by the hero and the end of the folding scene.
+ * The resting view: from behind, above, and to the right of the airplane, as it flies
+ * away.
  */
 export const HERO_ANGLES = { yaw: 2.33, pitch: 0.22, roll: 0.1, tilt: 0.4 };
 

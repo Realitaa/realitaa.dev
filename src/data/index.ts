@@ -2,6 +2,7 @@ import { z } from 'astro/zod';
 import domainsJson from './domains.json';
 import navigationJson from './navigation.json';
 import profileJson from './profile.json';
+import technologiesJson from './technologies.json';
 
 const localized = z.object({ en: z.string().min(1), id: z.string().min(1) });
 
@@ -20,6 +21,12 @@ export const domains = z
   .array(z.object({ name: localized, summary: localized }))
   .min(1)
   .parse(domainsJson);
+
+/** Rings of logos, nearest first. `icon` is an Iconify name such as `logos:php`. */
+export const technologies = z
+  .array(z.array(z.object({ name: z.string().min(1), icon: z.string().min(1) })).min(1))
+  .min(1)
+  .parse(technologiesJson);
 
 export const navigation = z
   .array(

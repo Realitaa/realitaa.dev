@@ -37,7 +37,7 @@ Static, file-driven portfolio for a developer's work. Astro, SSG only, English (
 
 ## Pages
 
-- **Home:** hero (identity, positioning, CTAs to Work and Contact/Resume), 3–4 selected projects, 3–4 engineering domains, engineering notes, recent writing, credentials preview, contact. All data-driven.
+- **Home:** hero (identity, positioning, CTAs to Work and Contact/Resume), 3–4 selected projects, 3–4 engineering domains, technologies in orbit around the paper plane, recent writing, credentials preview, contact. All data-driven.
 - **Work:** all published projects, filter by category (not by language or framework), links to case studies.
 - **Case study:** required sections: Overview, Context, Problem, Role and Contribution, Architecture, Engineering Decisions, Challenges, Results, Reflection. Optional sections (Testing, Deployment, Performance, AI-Assisted Workflow, Diagrams, References) render only when they have content. Separate individual from team contribution. Only list technologies actually used.
 - **Credentials:** Education, Certifications, Achievements. Optional "Currently Exploring", never shown as a completed qualification. Sorted newest first unless ordered explicitly. Verification URL is optional.
@@ -52,7 +52,7 @@ Each localized entry has a shared `translationKey` and its own `locale` and `slu
 Layout:
 
 ```text
-src/content/{projects,writing,credentials,notes}/{en,id}/
+src/content/{projects,writing,credentials}/{en,id}/
 src/data/
 src/i18n/{ui.ts,utils.ts}
 src/content.config.ts
@@ -63,7 +63,6 @@ Minimum fields:
 - **Project:** `title`, `slug`, `translationKey`, `locale`, `summary`, `category`, `technologies[]`, `featured`, `draft`. Optional: `problem`, `contribution`, `description`, `role`, `status`, dates, `repositoryUrl`, `liveUrl`, `coverImage`, `order`.
 - **Article:** `title`, `slug`, `translationKey`, `locale`, `summary`, `category`, `tags[]`, `pubDate`, `featured`, `draft`. Optional: `updatedDate`, `coverImage`, `author`.
 - **Credential:** `title`, `slug`, `translationKey`, `locale`, `issuer`, `type` (`education` | `certification` | `achievement`). Optional: `issueDate`, `credentialId`, `verificationUrl`, `image`, `description`, `order`.
-- **Note:** `title`, `translationKey`, `locale`, `draft`. Optional: `order`. Short engineering notes shown in full on the homepage, without a route.
 - **`placeholder`** (all collections, default `false`): marks sample content. It shows a visible "Sample" label, and its pages are `noindex`.
 - **Profile** (JSON): `name`, `headline`, `summary`, `socialLinks[]`. Optional: `location`, `email`, `resumeUrl`, `avatar`.
 

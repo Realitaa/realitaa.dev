@@ -14,6 +14,8 @@
   --color-border-strong: light-dark(#8a8473, #7f7b6e);
   --color-primary: light-dark(#71533b, #74c0fc);
   --color-primary-hover: light-dark(#5a4029, #a5d8ff);
+  /* Links rest quieter than buttons and brighten to primary-hover. */
+  --color-link: light-dark(#85684e, #629fce);
   --color-on-primary: light-dark(#ffffee, #24231f);
 
   /* The folded sheet itself: paper facing the light, and paper in its own shade. */
@@ -89,9 +91,59 @@
   @apply font-mono text-[0.8125rem] leading-normal text-muted;
 }
 
+/*
+ * Link color and underline. The bright line fills in from the left on hover and drains back. It is a
+ * background, so it also runs on through links that wrap.
+ */
+@utility link-line {
+  --line-y: 100%;
+  color: var(--color-link);
+  text-decoration: none;
+  background-image:
+    linear-gradient(var(--color-primary-hover), var(--color-primary-hover)),
+    linear-gradient(
+      color-mix(in srgb, var(--color-link) 55%, transparent),
+      color-mix(in srgb, var(--color-link) 55%, transparent)
+    );
+  background-position: 0 var(--line-y);
+  background-repeat: no-repeat;
+  background-size:
+    0 2px,
+    100% 1px;
+  transition: color 200ms ease-out;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      color 200ms ease-out,
+      background-size 350ms ease-out;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-primary-hover);
+    background-size:
+      100% 2px,
+      100% 1px;
+  }
+
+  &:active {
+    color: var(--color-text);
+  }
+
+  @media (forced-colors: active) {
+    text-decoration: underline;
+  }
+}
+
+/* For links padded to a touch area: keeps the line under the text, not under the box. */
+@utility link-line-middle {
+  --line-y: calc(50% + 0.75em);
+}
+
 /* Text link with a comfortable touch area. */
 @utility text-action {
-  @apply inline-flex min-h-11 items-center font-medium text-primary underline decoration-1 underline-offset-4 hover:text-primary-hover hover:decoration-2;
+  @apply link-line inline-flex min-h-11 items-center font-medium;
+  --line-y: calc(50% + 0.75em);
 }
 
 @utility button-primary {
@@ -119,7 +171,7 @@
   }
 
   & a {
-    @apply text-primary underline underline-offset-4 hover:decoration-2;
+    @apply link-line;
   }
 
   & ul {

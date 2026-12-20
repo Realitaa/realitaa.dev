@@ -4,19 +4,23 @@ import { leavingPose, leavingTrail } from '../lib/plane/geometry';
 import { SVG_HEIGHT, SVG_WIDTH, drawPlane } from '../lib/plane/svg';
 
 interface Props {
-  pose: 'hero' | 'leaving';
+  /** 'centered' is the hero airplane in the middle of the drawing, without a trail. */
+  pose: 'hero' | 'leaving' | 'centered';
   class?: string;
 }
 
 const { pose, class: className } = Astro.props;
 const resting = flightAt(null, 0);
-const drawing =
-  pose === 'hero'
-    ? drawPlane(resting, resting.trail)
-    : drawPlane(
-        leavingPose,
-        leavingTrail().map((point, i, all) => ({ point, opacity: (0.75 * i) / all.length })),
-      );
+const drawings = {
+  hero: () => drawPlane(resting, resting.trail),
+  centered: () => drawPlane({ ...resting, position: [0.05, -0.02, 0] }, []),
+  leaving: () =>
+    drawPlane(
+      leavingPose,
+      leavingTrail().map((point, i, all) => ({ point, opacity: (0.75 * i) / all.length })),
+    ),
+};
+const drawing = drawings[pose]();
 ---
 
 <svg

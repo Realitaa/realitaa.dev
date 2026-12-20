@@ -5,9 +5,9 @@ import SectionHeading from '../components/SectionHeading.astro';
 import Contact from '../components/home/Contact.astro';
 import Domains from '../components/home/Domains.astro';
 import Hero from '../components/home/Hero.astro';
-import Notes from '../components/home/Notes.astro';
+import TechOrbit from '../components/home/TechOrbit.astro';
 import SelectedWork from '../components/home/SelectedWork.astro';
-import { getArticles, getCredentials, getNotes, getProjects } from '../content/queries';
+import { getArticles, getCredentials, getProjects } from '../content/queries';
 import { defaultLocale as locale } from '../i18n/config';
 import { t } from '../i18n/utils';
 import Layout from '../layouts/Layout.astro';
@@ -20,7 +20,6 @@ const projects = (await getProjects(locale))
   .slice(0, PREVIEW_COUNT);
 const articles = (await getArticles(locale)).slice(0, PREVIEW_COUNT);
 const credentials = (await getCredentials(locale)).slice(0, PREVIEW_COUNT);
-const notes = (await getNotes(locale)).slice(0, 3);
 ---
 
 <Layout footer={false}>
@@ -28,7 +27,7 @@ const notes = (await getNotes(locale)).slice(0, 3);
   <div class="flex flex-col gap-20 pt-4 pb-20 lg:gap-32 lg:pb-32">
     <SelectedWork projects={projects} locale={locale} />
     <Domains locale={locale} />
-    {notes.length > 0 && <Notes notes={notes} locale={locale} />}
+    <TechOrbit locale={locale} />
 
     <section aria-labelledby="writing-title" class="page-gutter flex flex-col gap-8">
       <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">

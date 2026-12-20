@@ -122,6 +122,6 @@ function dashes(trail: TrailPoint[]) {
     }
     distance += length;
   }
-  finish(trail[trail.length - 1].opacity);
+  finish(trail.at(-1)?.opacity ?? 0);
   return result;
 }

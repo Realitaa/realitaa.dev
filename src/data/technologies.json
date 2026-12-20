@@ -1,0 +1,112 @@
+[
+  [
+    {
+      "name": "JavaScript",
+      "icon": "logos:javascript"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "logos:typescript-icon"
+    },
+    {
+      "name": "Python",
+      "icon": "logos:python"
+    },
+    {
+      "name": "PHP",
+      "icon": "logos:php"
+    },
+    {
+      "name": "Tailwind CSS",
+      "icon": "devicon:tailwindcss"
+    },
+    {
+      "name": "Bootstrap",
+      "icon": "logos:bootstrap"
+    }
+  ],
+  [
+    {
+      "name": "Alpine.js",
+      "icon": "skill-icons:alpinejs-light"
+    },
+    {
+      "name": "Vue",
+      "icon": "logos:vue"
+    },
+    {
+      "name": "Livewire",
+      "icon": "devicon:livewire"
+    },
+    {
+      "name": "hapi",
+      "icon": "logos:hapi"
+    },
+    {
+      "name": "Express",
+      "icon": "skill-icons:expressjs-light"
+    },
+    {
+      "name": "Nuxt",
+      "icon": "devicon:nuxt"
+    },
+    {
+      "name": "Laravel",
+      "icon": "logos:laravel"
+    },
+    {
+      "name": "CodeIgniter",
+      "icon": "logos:codeigniter-icon"
+    }
+  ],
+  [
+    {
+      "name": "AWS",
+      "icon": "skill-icons:aws-light"
+    },
+    {
+      "name": "Google Cloud",
+      "icon": "material-icon-theme:gcp"
+    },
+    {
+      "name": "Cloudflare",
+      "icon": "devicon:cloudflare"
+    },
+    {
+      "name": "Supabase",
+      "icon": "devicon:supabase"
+    },
+    {
+      "name": "Unsplash",
+      "icon": "pixel:unsplash"
+    },
+    {
+      "name": "Redis",
+      "icon": "logos:redis"
+    },
+    {
+      "name": "RabbitMQ",
+      "icon": "devicon:rabbitmq"
+    },
+    {
+      "name": "Netlify",
+      "icon": "material-icon-theme:netlify"
+    },
+    {
+      "name": "Git",
+      "icon": "logos:git-icon"
+    },
+    {
+      "name": "GitHub",
+      "icon": "meteor-icons:github"
+    },
+    {
+      "name": "Postman",
+      "icon": "logos:postman-icon"
+    },
+    {
+      "name": "DBeaver",
+      "icon": "devicon:dbeaver"
+    }
+  ]
+]
