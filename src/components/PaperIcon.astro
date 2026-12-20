@@ -1,0 +1,23 @@
+---
+/** The paper airplane mark, drawn in the same two-tone as the hero. */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<svg viewBox="0 0 24 24" class={className} aria-hidden="true" focusable="false">
+  <path
+    d="M23 12L3 3l4 9z"
+    fill="var(--color-paper-lit)"
+    stroke="currentColor"
+    stroke-linejoin="round"
+  ></path>
+  <path
+    d="M23 12L3 21l4-9z"
+    fill="var(--color-paper-shade)"
+    stroke="currentColor"
+    stroke-linejoin="round"
+  ></path>
+</svg>

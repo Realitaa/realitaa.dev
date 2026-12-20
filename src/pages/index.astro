@@ -1,4 +1,5 @@
 ---
+import PaperIcon from '../components/PaperIcon.astro';
 import ArticleList from '../components/ArticleList.astro';
 import CredentialList from '../components/CredentialList.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -34,6 +35,7 @@ const credentials = (await getCredentials(locale)).slice(0, PREVIEW_COUNT);
         <SectionHeading id="writing-title" title={t(locale, 'home.writing.title')} />
         <a href="/writing" class="text-action">
           {t(locale, 'home.writing.all')}
+          <PaperIcon class="link-mark" />
         </a>
       </div>
       {articles.length === 0 ? (
@@ -55,6 +57,7 @@ const credentials = (await getCredentials(locale)).slice(0, PREVIEW_COUNT);
         />
         <a href="/credentials" class="text-action">
           {t(locale, 'home.credentials.all')}
+          <PaperIcon class="link-mark" />
         </a>
       </div>
       {credentials.length === 0 ? (

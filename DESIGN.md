@@ -313,7 +313,7 @@ No pill shapes.
   - Page transitions: the plane between `[data-plane-stage]` elements, and a clicked title into its heading. Plain navigation where unsupported.
 - Hero plane: calm drift with no visible repeat. It runs only while on screen in a visible tab, and stays a still drawing under reduced motion.
 - No scroll hijacking, parallax, custom cursors, loading screens, or other loops.
-- Links rest in `link` (`#85684e` / `#629fce`) with a faint underline. On hover the text brightens and a bright line fills in from the left (`link-line`).
+- Links rest in `link` (`#85684e` / `#629fce`) with a faint underline. On hover the text brightens and a bright line fills in from the left (`link-line`). Once the line is full, a small paper plane (`PaperIcon`, `link-mark`) fades in after the text and leaves as soon as the pointer does. Throw it is the only link without it.
 - Under `prefers-reduced-motion: reduce`, remove movement; keep instant state changes. The hero then shows the static SVG of the same plane, as it does without WebGL or JavaScript.
 
 ## Voice & Content Strategy

@@ -1,4 +1,5 @@
 ---
+import PaperIcon from '../PaperIcon.astro';
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
@@ -78,6 +79,7 @@ const { projects, locale } = Astro.props;
                         class="inline-flex min-h-11 items-center link-line link-line-middle"
                       >
                         {data.title}
+                        <PaperIcon class="link-mark" />
                       </a>
                     </h3>
                     {data.placeholder && <SampleTag locale={locale} />}
@@ -152,6 +154,7 @@ const { projects, locale } = Astro.props;
   <p class="-mt-8">
     <a href="/work" class="text-action">
       {t(locale, 'home.work.all')}
+      <PaperIcon class="link-mark" />
     </a>
   </p>
 </section>

@@ -1,4 +1,5 @@
 ---
+import PaperIcon from '../../components/PaperIcon.astro';
 import { render } from 'astro:content';
 import ProjectVisual from '../../components/ProjectVisual.astro';
 import BackLink from '../../components/BackLink.astro';
@@ -33,11 +34,13 @@ const { Content } = await render(entry);
           {data.repositoryUrl && (
             <a class="text-action" href={data.repositoryUrl}>
               {t(locale, 'work.repository')}
+              <PaperIcon class="link-mark" />
             </a>
           )}
           {data.liveUrl && (
             <a class="text-action" href={data.liveUrl}>
               {t(locale, 'work.live')}
+              <PaperIcon class="link-mark" />
             </a>
           )}
         </div>

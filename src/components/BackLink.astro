@@ -1,4 +1,5 @@
 ---
+import PaperIcon from './PaperIcon.astro';
 import PaperPlane from './PaperPlane.astro';
 
 interface Props {
@@ -13,6 +14,7 @@ const { href, label } = Astro.props;
 <div class="flex w-full items-center justify-between gap-6">
   <a class="text-action" href={href}>
     {label}
+    <PaperIcon class="link-mark" />
   </a>
   <div data-plane-stage class="w-24 shrink-0">
     <PaperPlane pose="hero" />

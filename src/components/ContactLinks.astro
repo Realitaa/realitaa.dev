@@ -1,4 +1,5 @@
 ---
+import PaperIcon from './PaperIcon.astro';
 import { profile } from '../data';
 import type { Locale } from '../i18n/config';
 import { t } from '../i18n/utils';
@@ -31,6 +32,7 @@ const rows = [
         {href ? (
           <a class="text-action" href={href}>
             {text}
+            <PaperIcon class="link-mark" />
           </a>
         ) : (
           <span class="text-muted italic">{t(locale, 'contact.missing')}</span>

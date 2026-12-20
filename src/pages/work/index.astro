@@ -1,4 +1,5 @@
 ---
+import PaperIcon from '../../components/PaperIcon.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import SampleTag from '../../components/SampleTag.astro';
 import TagList from '../../components/TagList.astro';
@@ -51,6 +52,7 @@ const categories = [...new Set(projects.map(({ data }) => data.category))];
               <h2 data-title={`/work/${data.slug}`} class="type-h2">
                 <a href={`/work/${data.slug}`} class="link-line after:absolute after:inset-0">
                   {data.title}
+                  <PaperIcon class="link-mark" />
                 </a>
               </h2>
               {data.placeholder && <SampleTag locale={locale} />}

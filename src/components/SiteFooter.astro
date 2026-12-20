@@ -1,4 +1,5 @@
 ---
+import PaperIcon from './PaperIcon.astro';
 import { profile } from '../data';
 import type { Locale } from '../i18n/config';
 import { t } from '../i18n/utils';
@@ -24,10 +25,12 @@ const links = [
     {links.map(({ label, href }) => (
       <a class="text-action" href={href}>
         {label}
+        <PaperIcon class="link-mark" />
       </a>
     ))}
     <a class="text-action" href="/#contact">
       {t(locale, 'hero.contact')}
+      <PaperIcon class="link-mark" />
     </a>
   </div>
 </footer>

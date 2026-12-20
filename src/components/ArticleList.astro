@@ -1,4 +1,5 @@
 ---
+import PaperIcon from './PaperIcon.astro';
 import type { CollectionEntry } from 'astro:content';
 import { readingMinutes } from '../content/reading-time';
 import type { Locale } from '../i18n/config';
@@ -28,6 +29,7 @@ const { articles, locale, headingLevel: Heading = 'h2' } = Astro.props;
           <Heading data-title={`/writing/${data.slug}`} class="type-h3">
             <a href={`/writing/${data.slug}`} class="link-line after:absolute after:inset-0">
               {data.title}
+              <PaperIcon class="link-mark" />
             </a>
           </Heading>
           {data.placeholder && <SampleTag locale={locale} />}

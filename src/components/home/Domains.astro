@@ -3,6 +3,7 @@ import { domains } from '../../data';
 import type { Locale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
 import SectionHeading from '../SectionHeading.astro';
+import PaperIcon from '../PaperIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -45,20 +46,7 @@ const headings = domains.map((_, index) => ((index + 0.5) / domains.length) * 10
     <ul class="grid auto-rows-fr">
       {domains.map(({ name, summary }) => (
         <li data-domain class="flex items-center gap-4 rounded-md py-5 lg:-mx-4 lg:px-4">
-          <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-primary" aria-hidden="true">
-            <path
-              d="M23 12L3 3l4 9z"
-              fill="var(--color-paper-lit)"
-              stroke="currentColor"
-              stroke-linejoin="round"
-            ></path>
-            <path
-              d="M23 12L3 21l4-9z"
-              fill="var(--color-paper-shade)"
-              stroke="currentColor"
-              stroke-linejoin="round"
-            ></path>
-          </svg>
+          <PaperIcon class="size-5 shrink-0 text-primary" />
           <div class="flex flex-col gap-1">
             <h3 class="type-h3">{name[locale]}</h3>
             <p class="text-muted">{summary[locale]}</p>
