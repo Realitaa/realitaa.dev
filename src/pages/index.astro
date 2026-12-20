@@ -1,11 +1,123 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import { assertLocalizedEntries } from '../content/integrity';
+import { defaultLocale, locales } from '../i18n/config';
+import { t } from '../i18n/utils';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const projects = await getCollection('projects');
+const writing = await getCollection('writing');
+const credentials = await getCollection('credentials');
+
+assertLocalizedEntries('projects', projects);
+assertLocalizedEntries('writing', writing);
+assertLocalizedEntries('credentials', credentials);
+
+const isPublished = (entry: { data: { locale: string; draft: boolean } }) =>
+  entry.data.locale === defaultLocale && !entry.data.draft;
+
+const collections = [
+  { key: 'index.collection.projects' as const, entries: projects },
+  { key: 'index.collection.writing' as const, entries: writing },
+  { key: 'index.collection.credentials' as const, entries: credentials },
+].map(({ key, entries }) => ({
+  key,
+  total: entries.length,
+  published: entries.filter(isPublished).length,
+  drafts: entries.filter((entry) => entry.data.draft).length,
+}));
+
+const publishedLinks = [
+  ...projects
+    .filter(isPublished)
+    .map((entry) => ({ href: `/work/${entry.data.slug}`, title: entry.data.title })),
+  ...writing
+    .filter(isPublished)
+    .map((entry) => ({ href: `/writing/${entry.data.slug}`, title: entry.data.title })),
+].toSorted((a, b) => a.title.localeCompare(b.title));
+
+const languageNames = new Intl.DisplayNames([defaultLocale], { type: 'language' });
 ---
 
 <Layout>
-  <Welcome />
+  <main
+    id="main"
+    class="mx-auto flex min-h-dvh w-full max-w-[1160px] flex-col gap-16 px-5 py-16 sm:px-10 sm:py-24"
+  >
+    <header class="flex max-w-[720px] flex-col gap-4">
+      <p class="font-mono text-[0.8125rem] leading-normal text-muted">
+        {t(defaultLocale, 'index.kicker')}
+      </p>
+      <h1 class="text-[2.5rem] leading-[1.12] font-semibold tracking-[-0.02em] sm:text-[3.5rem] sm:leading-[1.08]">
+        {t(defaultLocale, 'index.title')}
+      </h1>
+      <p class="text-lg/relaxed text-muted">{t(defaultLocale, 'index.lede')}</p>
+    </header>
+
+    <section aria-labelledby="collections-heading" class="flex flex-col gap-6">
+      <h2 id="collections-heading" class="text-[1.375rem] leading-[1.3] font-semibold">
+        {t(defaultLocale, 'index.collections')}
+      </h2>
+      <ul class="grid gap-4 sm:grid-cols-3">
+        {collections.map((collection) => (
+          <li class="flex flex-col gap-4 rounded-md border border-border bg-surface p-6">
+            <h3 class="text-lg font-semibold">{t(defaultLocale, collection.key)}</h3>
+            <dl class="grid grid-cols-3 gap-2 text-sm">
+              <div class="flex flex-col">
+                <dt class="text-muted">{t(defaultLocale, 'index.entries')}</dt>
+                <dd class="text-2xl font-semibold">{collection.total}</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt class="text-muted">{t(defaultLocale, 'index.published')}</dt>
+                <dd class="text-2xl font-semibold">{collection.published}</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt class="text-muted">{t(defaultLocale, 'index.drafts')}</dt>
+                <dd class="text-2xl font-semibold">{collection.drafts}</dd>
+              </div>
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="locales-heading" class="flex flex-col gap-4">
+      <h2 id="locales-heading" class="text-[1.375rem] leading-[1.3] font-semibold">
+        {t(defaultLocale, 'index.locales')}
+      </h2>
+      <ul class="flex flex-wrap gap-2">
+        {locales.map((locale) => (
+          <li class="rounded-sm bg-surface-strong px-2 py-0.5 font-mono text-[0.8125rem] text-text">
+            {locale} · {languageNames.of(locale)}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="published-heading" class="flex flex-col gap-4">
+      <h2 id="published-heading" class="text-[1.375rem] leading-[1.3] font-semibold">
+        {t(defaultLocale, 'index.publishedEntries')}
+      </h2>
+      {publishedLinks.length === 0 ? (
+        <p class="max-w-[720px] text-muted">{t(defaultLocale, 'index.empty')}</p>
+      ) : (
+        <ul class="flex flex-col">
+          {publishedLinks.map((link) => (
+            <li class="border-b border-border">
+              <a
+                class="flex min-h-11 items-center text-primary underline-offset-4 hover:text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                href={link.href}
+              >
+                {link.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <p class="max-w-[720px] border-t border-border pt-6 text-sm text-muted">
+      {t(defaultLocale, 'index.placeholderNote')}
+    </p>
+  </main>
 </Layout>

@@ -1,1 +1,51 @@
 @import 'tailwindcss';
+
+/* Paper and Dusk tokens from DESIGN.md. Same role names in both themes. */
+@theme {
+  --color-background: #ffffee;
+  --color-surface: #f6f3e5;
+  --color-surface-strong: #e9e3cf;
+  --color-text: #1f1a14;
+  --color-muted: #66645a;
+  --color-border: #ddd7c3;
+  --color-border-strong: #8a8473;
+  --color-primary: #71533b;
+  --color-primary-hover: #5a4029;
+  --color-on-primary: #ffffee;
+
+  /* Font families are declared now and fall back until the font files are added locally. */
+  --font-sans: 'Google Sans', system-ui, sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #24231f;
+    --color-surface: #2f2e29;
+    --color-surface-strong: #3a3933;
+    --color-text: #f5f3e7;
+    --color-muted: #b3afa2;
+    --color-border: #45433c;
+    --color-border-strong: #7f7b6e;
+    --color-primary: #74c0fc;
+    --color-primary-hover: #a5d8ff;
+    --color-on-primary: #24231f;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-text font-sans;
+  }
+
+  /* R-39: pointer cursor once, in the base layer. */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  [role='button'] {
+    cursor: pointer;
+  }
+}

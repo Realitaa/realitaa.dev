@@ -1,5 +1,9 @@
 ---
+// oxlint-disable-next-line import/no-unassigned-import -- global stylesheet is applied by side effect
 import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import { defaultLocale } from '../i18n/config';
+import { t } from '../i18n/utils';
 ---
 
 <!doctype html>
@@ -13,6 +17,13 @@ import '../styles/global.css';
     <title>Astro Basics</title>
   </head>
   <body>
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-sm focus:bg-primary focus:px-4 focus:py-2 focus:text-on-primary"
+    >
+      {t(defaultLocale, 'nav.skip')}
+    </a>
+    <SiteHeader />
     <slot />
   </body>
 </html>

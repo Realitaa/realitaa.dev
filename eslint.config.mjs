@@ -23,8 +23,9 @@ export default tseslint.config(
     },
     rules: {
       ...betterTailwindcss.configs.recommended.rules,
-      // Welcome.astro uses non-Tailwind starter classes (button, box); keep as warning.
-      'better-tailwindcss/no-unknown-classes': 'warn',
+      // oxfmt owns line wrapping; this rule fights it, so it stays off.
+      'better-tailwindcss/enforce-consistent-line-wrapping': 'off',
+      'better-tailwindcss/no-unknown-classes': 'error',
     },
   },
 );

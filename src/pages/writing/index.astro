@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { assertLocalizedEntries } from '../../content/integrity';
+import { defaultLocale } from '../../i18n/config';
+import { formatDate, t } from '../../i18n/utils';
+
+const all = await getCollection('writing');
+assertLocalizedEntries('writing', all);
+
+const published = all
+  .filter((entry) => entry.data.locale === defaultLocale && !entry.data.draft)
+  .toSorted((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<Layout>
+  <main
+    id="main"
+    class="mx-auto flex w-full max-w-[1160px] flex-col gap-10 px-5 py-16 sm:px-10 sm:py-24"
+  >
+    <header class="flex max-w-[720px] flex-col gap-4">
+      <h1 class="text-[2.5rem] leading-[1.12] font-semibold tracking-[-0.02em] sm:text-[3.5rem] sm:leading-[1.08]">
+        {t(defaultLocale, 'writing.title')}
+      </h1>
+      <p class="text-lg/relaxed text-muted">{t(defaultLocale, 'writing.lede')}</p>
+    </header>
+
+    {published.length === 0 ? (
+      <p class="max-w-[720px] text-muted">{t(defaultLocale, 'writing.empty')}</p>
+    ) : (
+      <ul class="flex flex-col">
+        {published.map((entry) => (
+          <li class="border-b border-border">
+            <a
+              class="flex flex-col gap-1 py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              href={`/writing/${entry.data.slug}`}
+            >
+              <span class="text-lg font-semibold text-primary">{entry.data.title}</span>
+              <time
+                class="font-mono text-[0.8125rem] text-muted"
+                datetime={entry.data.pubDate.toISOString()}
+              >
+                {formatDate(entry.data.pubDate, defaultLocale)}
+              </time>
+              <span class="text-muted">{entry.data.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </main>
+</Layout>

@@ -1,0 +1,40 @@
+---
+import { defaultLocale } from '../i18n/config';
+import { t } from '../i18n/utils';
+
+// Only destinations that exist. Credentials and About get links once their routes are built (R-24).
+const links = [
+  { href: '/', key: 'nav.home' },
+  { href: '/work', key: 'nav.work' },
+  { href: '/writing', key: 'nav.writing' },
+] as const;
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+---
+
+<header class="border-b border-border">
+  <nav
+    aria-label={t(defaultLocale, 'nav.label')}
+    class="mx-auto flex w-full max-w-[1160px] items-center px-5 py-2 sm:px-10"
+  >
+    <ul class="flex flex-wrap items-center gap-2">
+      {links.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            aria-current={isActive(link.href) ? 'page' : undefined}
+            class:list={[
+              'inline-flex min-h-11 items-center rounded-sm px-3 text-text hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+              isActive(link.href) &&
+                'font-semibold text-primary underline decoration-2 underline-offset-8',
+            ]}
+          >
+            {t(defaultLocale, link.key)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
