@@ -33,7 +33,8 @@ const credentials = (await getCredentials(locale)).slice(0, PREVIEW_COUNT);
 
 <Layout locale={locale} alternates={alternates} footer="joined">
   <Hero locale={locale} />
-  <div class="flex flex-col gap-20 pt-4 pb-20 lg:gap-32 lg:pb-32">
+  {/* Positioned, so its text stays in front of the hero airplane. */}
+  <div class="relative flex flex-col gap-20 pt-4 pb-20 lg:gap-32 lg:pb-32">
     <SelectedWork projects={projects} locale={locale} />
     <Domains locale={locale} />
     <TechOrbit locale={locale} />

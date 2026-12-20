@@ -119,19 +119,20 @@ class LivePlane extends HTMLElement {
 
     const { signal } = this.#cleanup;
     const size = new ResizeObserver(() => {
-      const band = this.#band.getBoundingClientRect();
+      // The canvas, not the band: it may reach further than the band does.
+      const area = canvas.getBoundingClientRect();
       const box = this.getBoundingClientRect();
-      this.#size = { width: band.width, height: band.height, unit: box.height / VIEW_HEIGHT };
+      this.#size = { width: area.width, height: area.height, unit: box.height / VIEW_HEIGHT };
       scene.stage.resize({
-        width: band.width,
-        height: band.height,
-        centerX: box.left - band.left + box.width / 2,
-        centerY: box.top - band.top + box.height / 2,
+        width: area.width,
+        height: area.height,
+        centerX: box.left - area.left + box.width / 2,
+        centerY: box.top - area.top + box.height / 2,
         stage: box.height,
       });
       this.#draw();
     });
-    size.observe(this.#band);
+    size.observe(canvas);
     size.observe(this);
     this.#observers.push(size);
 

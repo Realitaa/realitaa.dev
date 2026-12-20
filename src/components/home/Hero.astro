@@ -10,12 +10,15 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-{/* The canvas covers the whole band, so a thrown airplane can cross behind the text and leave. */}
-<section aria-labelledby="hero-title" data-plane-band class="relative overflow-clip">
+{/*
+  The canvas covers the whole band, so a thrown airplane can cross behind the text and leave. It
+  reaches into the next section, because the airplane dips below the band when it comes back.
+*/}
+<section aria-labelledby="hero-title" data-plane-band class="relative overflow-x-clip">
   <canvas
     data-plane-canvas
     aria-hidden="true"
-    class="pointer-events-none invisible absolute inset-0 size-full"
+    class="pointer-events-none invisible absolute top-0 left-0 h-[calc(100%+8rem)] w-full"
   ></canvas>
   <div class="page-gutter grid items-center pb-16 sm:pb-20 lg:min-h-[min(680px,calc(100dvh-60px))] lg:grid-cols-12 lg:py-12">
     <div class="relative z-10 flex flex-col gap-6 lg:col-span-6">
