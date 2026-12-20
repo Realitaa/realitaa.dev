@@ -1,0 +1,13 @@
+---
+import WorkDetailView from '../../../views/WorkDetailView.astro';
+import { getProjects } from '../../../content/queries';
+
+export async function getStaticPaths() {
+  const entries = await getProjects('id');
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+
+<WorkDetailView locale="id" entry={entry} />

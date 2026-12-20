@@ -5,7 +5,7 @@ import { Font } from 'astro:assets';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { profile } from '../data';
-import { type Locale, defaultLocale } from '../i18n/config';
+import { type Locale, defaultLocale, locales } from '../i18n/config';
 import { t } from '../i18n/utils';
 
 interface Props {
@@ -16,9 +16,18 @@ interface Props {
   noindex?: boolean;
   /** The homepage ends on its own contact section instead. */
   footer?: boolean;
+  /** This page's path in each locale, for the language switch and hreflang. */
+  alternates?: Record<Locale, string>;
 }
 
-const { title, description, locale = defaultLocale, noindex = false, footer = true } = Astro.props;
+const {
+  title,
+  description,
+  locale = defaultLocale,
+  noindex = false,
+  footer = true,
+  alternates,
+} = Astro.props;
 
 const pageTitle = title
   ? `${title} · ${profile.name}`
@@ -81,6 +90,10 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
     <meta property="og:description" content={pageDescription} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
+    {alternates &&
+      locales.map((code) => (
+        <link rel="alternate" hreflang={code} href={new URL(alternates[code], Astro.site)} />
+      ))}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <Font cssVariable="--font-google-sans" preload />
@@ -94,7 +107,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
     >
       {t(locale, 'nav.skip')}
     </a>
-    <SiteHeader locale={locale} />
+    <SiteHeader locale={locale} alternates={alternates} />
     <main id="main" class="grow">
       <slot />
     </main>

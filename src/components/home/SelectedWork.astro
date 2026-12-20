@@ -2,7 +2,7 @@
 import PaperIcon from '../PaperIcon.astro';
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../../i18n/config';
-import { t } from '../../i18n/utils';
+import { localePath, t } from '../../i18n/utils';
 import ProjectVisual from '../ProjectVisual.astro';
 import SampleTag from '../SampleTag.astro';
 import SectionHeading from '../SectionHeading.astro';
@@ -75,7 +75,7 @@ const { projects, locale } = Astro.props;
                   <div class="flex flex-wrap items-center gap-3">
                     <h3 data-title={`/work/${data.slug}`} class="type-h3">
                       <a
-                        href={`/work/${data.slug}`}
+                        href={localePath(locale, `/work/${data.slug}`)}
                         class="inline-flex min-h-11 items-center link-line link-line-middle"
                       >
                         {data.title}
@@ -152,7 +152,7 @@ const { projects, locale } = Astro.props;
 
   {/* The route lands on this link, so it lines up with the route and not with the text. */}
   <p class="-mt-8">
-    <a href="/work" class="text-action">
+    <a href={localePath(locale, '/work')} class="text-action">
       {t(locale, 'home.work.all')}
       <PaperIcon class="link-mark" />
     </a>

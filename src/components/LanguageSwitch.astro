@@ -1,0 +1,41 @@
+---
+import { locales, type Locale } from '../i18n/config';
+import { t } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+  /** This page's path in each locale. */
+  alternates: Record<Locale, string>;
+}
+
+const { locale, alternates } = Astro.props;
+/** Each language names itself, so the switch reads the same in either locale. */
+const names: Record<Locale, string> = { en: 'EN', id: 'ID' };
+---
+
+<nav aria-label={t(locale, 'lang.label')}>
+  <ul class="flex items-center">
+    {locales.map((code) => (
+      <li>
+        {code === locale ? (
+          <span
+            lang={code}
+            aria-current="true"
+            class="inline-flex min-h-11 items-center px-2 text-[0.8125rem] font-semibold tracking-wide text-text"
+          >
+            {names[code]}
+          </span>
+        ) : (
+          <a
+            href={alternates[code]}
+            lang={code}
+            hreflang={code}
+            class="inline-flex min-h-11 items-center px-2 text-[0.8125rem] font-medium tracking-wide text-muted hover:text-primary"
+          >
+            {names[code]}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</nav>

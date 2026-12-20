@@ -1,80 +1,13 @@
 ---
-import PaperIcon from '../../components/PaperIcon.astro';
-import { render } from 'astro:content';
-import BackLink from '../../components/BackLink.astro';
-import SampleNotice from '../../components/SampleNotice.astro';
+import WritingDetailView from '../../views/WritingDetailView.astro';
 import { getArticles } from '../../content/queries';
-import { readingMinutes } from '../../content/reading-time';
-import { defaultLocale as locale } from '../../i18n/config';
-import { formatDate, t } from '../../i18n/utils';
-import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
-  const articles = await getArticles('en');
-  return articles.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+  const entries = await getArticles('en');
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
-const { data } = entry;
-const { Content, headings } = await render(entry);
-const contents = headings.filter(({ depth }) => depth === 2);
 ---
 
-<Layout title={data.title} description={data.summary} noindex={data.placeholder}>
-  <article class="page-gutter grid gap-x-16 pt-6 lg:grid-cols-[minmax(0,720px)_1fr]">
-    <header class="flex flex-col items-start gap-5">
-      <BackLink href="/writing" label={t(locale, 'writing.back')} />
-      <h1
-        data-title={`/writing/${data.slug}`}
-        class="font-serif text-[clamp(2.25rem,1.7rem+2.4vw,3rem)] leading-[1.14] font-medium tracking-[-0.01em]"
-      >
-        {data.title}
-      </h1>
-      <p class="type-lede">{data.summary}</p>
-      <p class="flex flex-wrap gap-x-4 type-meta">
-        <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate, locale)}</time>
-        {data.updatedDate && (
-          <span>
-            {t(locale, 'writing.updated')}{' '}
-            <time datetime={data.updatedDate.toISOString()}>
-              {formatDate(data.updatedDate, locale)}
-            </time>
-          </span>
-        )}
-        <span>
-          {readingMinutes(entry.body)} {t(locale, 'writing.minutes')}
-        </span>
-        <span>{data.category}</span>
-      </p>
-      {data.placeholder && <SampleNotice locale={locale} />}
-    </header>
-    {contents.length > 1 && (
-      <nav
-        aria-labelledby="contents-title"
-        class="mt-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-17"
-      >
-        <div class="lg:sticky lg:top-8">
-          <h2 id="contents-title" class="font-semibold">
-            {t(locale, 'writing.contents')}
-          </h2>
-          <ul class="mt-2">
-            {contents.map(({ slug, text }) => (
-              <li>
-                <a
-                  href={`#${slug}`}
-                  class="inline-flex min-h-11 items-center link-line link-line-middle lg:min-h-9"
-                >
-                  {text}
-                  <PaperIcon class="link-mark" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </nav>
-    )}
-    <div class="prose mt-10 min-w-0">
-      <Content />
-    </div>
-  </article>
-</Layout>
+<WritingDetailView locale="en" entry={entry} />

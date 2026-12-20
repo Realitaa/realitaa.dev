@@ -3,7 +3,7 @@ import PaperIcon from './PaperIcon.astro';
 import type { CollectionEntry } from 'astro:content';
 import { readingMinutes } from '../content/reading-time';
 import type { Locale } from '../i18n/config';
-import { formatDate, t } from '../i18n/utils';
+import { formatDate, localePath, t } from '../i18n/utils';
 import SampleTag from './SampleTag.astro';
 
 interface Props {
@@ -27,7 +27,10 @@ const { articles, locale, headingLevel: Heading = 'h2' } = Astro.props;
       <div class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center gap-3">
           <Heading data-title={`/writing/${data.slug}`} class="type-h3">
-            <a href={`/writing/${data.slug}`} class="link-line after:absolute after:inset-0">
+            <a
+              href={localePath(locale, `/writing/${data.slug}`)}
+              class="link-line after:absolute after:inset-0"
+            >
               {data.title}
               <PaperIcon class="link-mark" />
             </a>

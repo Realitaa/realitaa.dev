@@ -1,0 +1,66 @@
+---
+import PaperIcon from '../components/PaperIcon.astro';
+import { render } from 'astro:content';
+import ProjectVisual from '../components/ProjectVisual.astro';
+import BackLink from '../components/BackLink.astro';
+import SampleNotice from '../components/SampleNotice.astro';
+import TagList from '../components/TagList.astro';
+import { detailAlternates, localePath, t } from '../i18n/utils';
+import Layout from '../layouts/Layout.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { type Locale } from '../i18n/config';
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'projects'>;
+}
+
+const { locale, entry } = Astro.props;
+
+const alternates = detailAlternates(await getCollection('projects'), entry, '/work');
+
+const { data } = entry;
+const { Content } = await render(entry);
+---
+
+<Layout
+  locale={locale}
+  alternates={alternates}
+  title={data.title}
+  description={data.summary}
+  noindex={data.placeholder}
+>
+  <article class="page-gutter flex flex-col gap-10 pt-6">
+    <header class="flex max-w-[720px] flex-col items-start gap-5">
+      <BackLink href={localePath(locale, '/work')} label={t(locale, 'work.back')} />
+      <h1 data-title={`/work/${data.slug}`} class="type-display">
+        {data.title}
+      </h1>
+      <p class="type-lede">{data.summary}</p>
+      <TagList tags={data.technologies} label={t(locale, 'work.technologies')} />
+      {(data.repositoryUrl || data.liveUrl) && (
+        <div class="flex flex-wrap gap-x-6">
+          {data.repositoryUrl && (
+            <a class="text-action" href={data.repositoryUrl}>
+              {t(locale, 'work.repository')}
+              <PaperIcon class="link-mark" />
+            </a>
+          )}
+          {data.liveUrl && (
+            <a class="text-action" href={data.liveUrl}>
+              {t(locale, 'work.live')}
+              <PaperIcon class="link-mark" />
+            </a>
+          )}
+        </div>
+      )}
+      {data.placeholder && <SampleNotice locale={locale} />}
+    </header>
+    <div class="max-w-[960px]">
+      <ProjectVisual project={entry} locale={locale} />
+    </div>
+    <div class="prose max-w-[720px]">
+      <Content />
+    </div>
+  </article>
+</Layout>

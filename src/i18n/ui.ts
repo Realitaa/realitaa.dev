@@ -14,6 +14,7 @@ const en = {
   'nav.contact': 'Contact',
   'theme.toDark': 'Switch to dark theme',
   'theme.toLight': 'Switch to light theme',
+  'lang.label': 'Language',
 
   'sample.label': 'Sample',
   'sample.page': 'This page is a sample. It shows the layout until real content replaces it.',
@@ -127,6 +128,7 @@ export const ui = {
     'nav.contact': 'Kontak',
     'theme.toDark': 'Ganti ke tema gelap',
     'theme.toLight': 'Ganti ke tema terang',
+    'lang.label': 'Bahasa',
 
     'sample.label': 'Contoh',
     'sample.page':
@@ -135,7 +137,7 @@ export const ui = {
 
     'hero.title': 'Menjelajahi ide. Membangun yang berikutnya.',
     'hero.lede':
-      'Saya Realitaa, software engineer. Saya suka mencari tahu cara kerja sesuatu, mengapa dibuat seperti itu, dan apakah ada cara yang lebih baik.',
+      'Saya Realitaa, insinyur perangkat lunak. Saya suka mencari tahu cara kerja sesuatu, mengapa dibuat seperti itu, dan apakah ada cara yang lebih baik.',
     'hero.work': 'Lihat karya saya',
     'hero.contact': 'Hubungi saya',
     'hero.throw': 'Lempar',
@@ -158,8 +160,8 @@ export const ui = {
     'contact.title': 'Punya sesuatu yang menarik untuk dibangun?',
     'contact.lede':
       'Saya senang mendengar masalah teknis yang sulit dan berkenalan dengan orang yang suka membuat sesuatu. Tulislah kepada saya tentang keduanya.',
-    'contact.email': 'Email',
-    'contact.resume': 'Resume',
+    'contact.email': 'Surel',
+    'contact.resume': 'CV',
     'contact.missing': 'Belum ditambahkan',
 
     'work.title': 'Karya',

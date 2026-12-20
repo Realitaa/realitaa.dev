@@ -1,0 +1,79 @@
+---
+import PaperIcon from '../components/PaperIcon.astro';
+import ArticleList from '../components/ArticleList.astro';
+import CredentialList from '../components/CredentialList.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Contact from '../components/home/Contact.astro';
+import Domains from '../components/home/Domains.astro';
+import Hero from '../components/home/Hero.astro';
+import TechOrbit from '../components/home/TechOrbit.astro';
+import SelectedWork from '../components/home/SelectedWork.astro';
+import { getArticles, getCredentials, getProjects } from '../content/queries';
+import { localePath, pathsFor, t } from '../i18n/utils';
+import Layout from '../layouts/Layout.astro';
+import { type Locale } from '../i18n/config';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const alternates = pathsFor('/');
+
+const PREVIEW_COUNT = 4;
+
+// Featured projects lead; the rest fill the remaining places in their own order.
+const projects = (await getProjects(locale))
+  .toSorted((a, b) => Number(b.data.featured) - Number(a.data.featured))
+  .slice(0, PREVIEW_COUNT);
+const articles = (await getArticles(locale)).slice(0, PREVIEW_COUNT);
+const credentials = (await getCredentials(locale)).slice(0, PREVIEW_COUNT);
+---
+
+<Layout locale={locale} alternates={alternates} footer={false}>
+  <Hero locale={locale} />
+  <div class="flex flex-col gap-20 pt-4 pb-20 lg:gap-32 lg:pb-32">
+    <SelectedWork projects={projects} locale={locale} />
+    <Domains locale={locale} />
+    <TechOrbit locale={locale} />
+
+    <section aria-labelledby="writing-title" class="page-gutter flex flex-col gap-8">
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <SectionHeading id="writing-title" title={t(locale, 'home.writing.title')} />
+        <a href={localePath(locale, '/writing')} class="text-action">
+          {t(locale, 'home.writing.all')}
+          <PaperIcon class="link-mark" />
+        </a>
+      </div>
+      {articles.length === 0 ? (
+        <p class="text-muted">{t(locale, 'writing.empty')}</p>
+      ) : (
+        <ArticleList articles={articles} locale={locale} headingLevel="h3" />
+      )}
+    </section>
+
+    <section
+      aria-labelledby="credentials-title"
+      class="page-gutter grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16"
+    >
+      <div class="flex flex-col items-start gap-4">
+        <SectionHeading
+          id="credentials-title"
+          title={t(locale, 'home.credentials.title')}
+          lede={t(locale, 'home.credentials.lede')}
+        />
+        <a href={localePath(locale, '/credentials')} class="text-action">
+          {t(locale, 'home.credentials.all')}
+          <PaperIcon class="link-mark" />
+        </a>
+      </div>
+      {credentials.length === 0 ? (
+        <p class="text-muted">{t(locale, 'credentials.empty')}</p>
+      ) : (
+        <CredentialList credentials={credentials} locale={locale} />
+      )}
+    </section>
+  </div>
+  <Contact locale={locale} />
+</Layout>

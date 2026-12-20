@@ -1,0 +1,13 @@
+---
+import WritingDetailView from '../../../views/WritingDetailView.astro';
+import { getArticles } from '../../../content/queries';
+
+export async function getStaticPaths() {
+  const entries = await getArticles('id');
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+
+<WritingDetailView locale="id" entry={entry} />

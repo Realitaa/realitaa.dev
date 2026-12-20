@@ -1,23 +1,26 @@
 ---
 import { navigation, profile } from '../data';
 import type { Locale } from '../i18n/config';
-import { t } from '../i18n/utils';
+import { localePath, pathsFor, t } from '../i18n/utils';
+import LanguageSwitch from './LanguageSwitch.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   locale: Locale;
+  alternates?: Record<Locale, string>;
 }
 
-const { locale } = Astro.props;
+const { locale, alternates = pathsFor('/') } = Astro.props;
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const home = localePath(locale, '/').replace(/\/+$/, '') || '/';
 const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="border-b border-border">
   <div class="page-gutter flex items-center gap-2 py-2">
     <a
-      href="/"
-      aria-current={path === '/' ? 'page' : undefined}
+      href={localePath(locale, '/')}
+      aria-current={path === home ? 'page' : undefined}
       class="mr-auto inline-flex min-h-11 items-center text-lg font-semibold hover:text-primary"
     >
       {profile.name}
@@ -34,11 +37,11 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
         {navigation.map((link) => (
           <li>
             <a
-              href={link.href}
-              aria-current={isActive(link.href) ? 'page' : undefined}
+              href={localePath(locale, link.href)}
+              aria-current={isActive(localePath(locale, link.href)) ? 'page' : undefined}
               class:list={[
                 'flex min-h-11 items-center px-3 underline-offset-8 hover:text-primary active:text-primary-hover',
-                isActive(link.href) && 'font-semibold underline decoration-2',
+                isActive(localePath(locale, link.href)) && 'font-semibold underline decoration-2',
               ]}
             >
               {t(locale, link.key)}
@@ -47,7 +50,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
         ))}
         <li>
           <a
-            href="/#contact"
+            href={localePath(locale, '/#contact')}
             data-close-nav
             class="flex min-h-11 items-center px-3 hover:text-primary active:text-primary-hover"
           >
@@ -57,6 +60,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       </ul>
     </nav>
 
+    <LanguageSwitch locale={locale} alternates={alternates} />
     <ThemeToggle locale={locale} />
     <button
       type="button"
