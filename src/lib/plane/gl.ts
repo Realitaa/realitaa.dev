@@ -87,6 +87,8 @@ export interface Stage {
   /** World units from the drawing centre to the left and right canvas edges, at z = 0. */
   edges: { left: number; right: number };
   resize(frame: Frame): void;
+  /** Moves the drawing centre, in CSS pixels. The camera follows, so the view does not skew. */
+  aim(x: number, y: number): void;
   clear(): void;
   program(vertex: string, fragment: string): PaperProgram | null;
   /** Queues a polyline. Opacity receives progress from 0 to 1 along it. */
@@ -180,14 +182,15 @@ export function createStage(canvas: HTMLCanvasElement, colors: PlaneColors): Sta
       canvas.height = Math.max(1, Math.round(height * stage.ratio));
       gl.viewport(0, 0, canvas.width, canvas.height);
       unit = Math.max(1, (stageHeight * stage.ratio) / VIEW_HEIGHT);
-      centre = {
-        x: (centerX - width / 2) * stage.ratio,
-        y: (height / 2 - centerY) * stage.ratio,
-      };
+      stage.aim(centerX, centerY);
       stage.edges = {
         left: (-centerX * stage.ratio) / unit,
         right: ((width - centerX) * stage.ratio) / unit,
       };
+    },
+
+    aim(x, y) {
+      centre = { x: x * stage.ratio - canvas.width / 2, y: canvas.height / 2 - y * stage.ratio };
     },
 
     clear() {

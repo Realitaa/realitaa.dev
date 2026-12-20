@@ -1,3 +1,4 @@
+import { VIEW_HEIGHT } from './geometry';
 import { onThemeChange, readColors } from './live';
 import type { PlaneScene } from './scene';
 
@@ -9,11 +10,14 @@ const CENTRE = [-0.85, -0.52];
 /**
  * The live airplane. It draws on the canvas of the nearest [data-plane-band] and replaces the still
  * drawing inside it. With `data-hover` it only hovers in the middle of its box: no arrival, no
- * trail, and nothing to throw.
+ * trail, and nothing to throw. With `data-passes` it crosses the whole band every few seconds; its
+ * box then only sets the size.
  */
 class LivePlane extends HTMLElement {
   #scene: PlaneScene | null = null;
   #flight!: Flight;
+  #passes: typeof import('./passes') | null = null;
+  #size = { width: 0, height: 0, unit: 1 };
   #cleanup = new AbortController();
   #observers: { disconnect(): void }[] = [];
   #frame = 0;
@@ -93,10 +97,12 @@ class LivePlane extends HTMLElement {
 
   async #start() {
     this.#loading = true;
-    const [{ createPlaneScene }, flight] = await Promise.all([
+    const [{ createPlaneScene }, flight, passes] = await Promise.all([
       import('./scene'),
       import('./flight'),
+      this.hasAttribute('data-passes') ? import('./passes') : null,
     ]);
+    this.#passes = passes;
     const canvas = this.#find<HTMLCanvasElement>('[data-plane-canvas]');
     const scene = createPlaneScene(canvas, readColors(this));
     this.#loading = false;
@@ -115,6 +121,7 @@ class LivePlane extends HTMLElement {
     const size = new ResizeObserver(() => {
       const band = this.#band.getBoundingClientRect();
       const box = this.getBoundingClientRect();
+      this.#size = { width: band.width, height: band.height, unit: box.height / VIEW_HEIGHT };
       scene.stage.resize({
         width: band.width,
         height: band.height,
@@ -165,6 +172,17 @@ class LivePlane extends HTMLElement {
   #draw() {
     const scene = this.#scene;
     if (!scene) return;
+    if (this.#passes) {
+      const { width, height } = this.#size;
+      const pass = this.#passes.passAt(this.#time, width, height, this.#size.unit);
+      if (pass) {
+        scene.stage.aim(pass.x, height - pass.y);
+        scene.draw(pass.flight, this.#time);
+      } else {
+        scene.stage.clear();
+      }
+      return;
+    }
     const { edges } = scene.stage;
     const flight = this.#flight.flightAt(this.#throwing, this.#time, this.#lean, edges);
     if (this.#hovers) {

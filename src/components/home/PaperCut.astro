@@ -1,0 +1,48 @@
+---
+/**
+ * A thing folded from the same paper as the airplane: flat panels that catch more or less light,
+ * with ink along the folds.
+ */
+export interface Panel {
+  d: string;
+  /** How much light the panel catches, from 0 to 100, or a material other than paper. */
+  light: number | 'glass' | 'ink';
+}
+
+interface Props {
+  width: number;
+  height: number;
+  panels: Panel[];
+  /** Thin parts without a surface, such as a mast. */
+  lines?: string;
+  class?: string;
+}
+
+const { width, height, panels, lines, class: className } = Astro.props;
+
+const fill = (light: Panel['light']) => {
+  if (light === 'ink') return 'var(--color-primary)';
+  if (light === 'glass') {
+    return 'color-mix(in srgb, var(--color-primary) 55%, var(--color-paper-lit))';
+  }
+  return `color-mix(in srgb, var(--color-paper-lit) ${light}%, var(--color-paper-shade))`;
+};
+---
+
+<svg
+  viewBox={`0 0 ${width} ${height}`}
+  width={width}
+  height={height}
+  class:list={['block overflow-visible', className]}
+  stroke="var(--color-primary)"
+  stroke-width="1.2"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {lines && <path d={lines} fill="none" />}
+  {panels.map(({ d, light }) => (
+    <path d={d} style={{ fill: fill(light) }} />
+  ))}
+</svg>

@@ -2,7 +2,7 @@
 import type { Locale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
 import ContactLinks from '../ContactLinks.astro';
-import PaperPlane from '../PaperPlane.astro';
+import Airfield from './Airfield.astro';
 
 interface Props {
   locale: Locale;
@@ -11,41 +11,18 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<section id="contact" aria-labelledby="contact-title" class="overflow-clip border-t border-border">
-  <div class="page-gutter grid items-center gap-8 py-16 lg:grid-cols-12 lg:py-24">
-    <div class="relative z-10 flex flex-col gap-6 lg:col-span-6">
-      <h2 id="contact-title" class="type-display">
-        {t(locale, 'contact.title')}
-      </h2>
-      <p class="max-w-[520px] type-lede">{t(locale, 'contact.lede')}</p>
-      <ContactLinks locale={locale} />
-    </div>
-    {/* The airplane is already past the page edge: the flight goes on. */}
-    <div class="mr-[-26vw] ml-[20vw] lg:col-span-6 lg:mr-[-22vw] lg:ml-0">
-      <div data-departure>
-        <PaperPlane pose="leaving" />
-      </div>
-    </div>
+<section
+  id="contact"
+  aria-labelledby="contact-title"
+  class="relative overflow-clip border-t border-border"
+>
+  {/* The space below the details is where airplanes take off and land, so none cross the text. */}
+  <div class="relative z-10 page-gutter flex flex-col gap-6 pt-16 lg:pt-24 lg:pb-60">
+    <h2 id="contact-title" class="max-w-[560px] type-display">
+      {t(locale, 'contact.title')}
+    </h2>
+    <p class="max-w-[520px] type-lede">{t(locale, 'contact.lede')}</p>
+    <ContactLinks locale={locale} />
   </div>
+  <Airfield />
 </section>
-
-<style>
-  /* Scrolling to the end sends the airplane across the section and over the edge. */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      [data-departure] {
-        animation: depart ease-out both;
-        /* Through a variable, or the minifier folds it into the shorthand, which browsers reject. */
-        --scroll: view();
-        animation-timeline: var(--scroll);
-        animation-range: entry 15% entry 100%;
-      }
-    }
-  }
-
-  @keyframes depart {
-    from {
-      transform: translate(-95%, 6%) scale(0.4) rotate(16deg);
-    }
-  }
-</style>

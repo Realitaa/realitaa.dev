@@ -208,7 +208,7 @@ Modern editorial engineering: part personal site, part technical publication, pa
 
 - **ENERGY 2:** cream page and large type give character without competing with the work.
 - **RHYTHM 2:** one grid, section compositions change with the content.
-- **MOTION 3:** the airplane is choreographed through the whole site. Text, buttons, and content blocks stay still, so motion always means the airplane.
+- **MOTION 3:** the airplane is choreographed through the whole site. Text, buttons, and content blocks stay still, so motion always means the airplane and the small world around it: the orbit and the airfield.
 
 **Identity motif: the paper plane.** One folded plane with a sweeping trail, in the primary color. Brown ink on paper by day, sky blue at dusk. It stands for the owner: curious, exploring, refined fold by fold. Let the airplane tell the story, and let the engineering speak for itself.
 
@@ -222,7 +222,8 @@ The motif changes form with the content. Do not repeat the same plane in every s
 | Technologies        | Logos circling the live hero plane, fainter further out   |
 | Writing             | Dashed underline on hover                                 |
 | Credentials         | Rules with a folded corner                                |
-| Contact, 404        | The plane leaving the page                                |
+| Contact             | Planes passing a control tower that stands on the footer  |
+| 404                 | The plane leaving the page                                |
 | Between pages       | The plane flies to its place on the next page             |
 
 Avoid SaaS dashboard, AI landing page, and stock illustration looks.
@@ -309,7 +310,8 @@ No pill shapes.
   - Hero: it flies in once, drifts, leans towards the mouse, and can be thrown with a button.
   - Project route: driven by scroll position, never by time. Scrolling itself is never altered.
   - Technologies: rings of logos turn slowly clockwise, stop under the pointer, and stand still under reduced motion.
-  - Domain headings and the departure in Contact: CSS scroll-driven, static where unsupported.
+  - Domain headings: CSS scroll-driven, static where unsupported.
+  - Airfield, homepage only: an airplane passes every few seconds, clouds drift sideways, and two vehicles drive along the ground. All of it stops off screen and stands still under reduced motion. Airplanes stay out of the contact text.
   - Page transitions: the plane between `[data-plane-stage]` elements, and a clicked title into its heading. Plain navigation where unsupported.
 - Hero plane: calm drift with no visible repeat. It runs only while on screen in a visible tab, and stays a still drawing under reduced motion.
 - No scroll hijacking, parallax, custom cursors, loading screens, or other loops.
@@ -333,7 +335,7 @@ Every interactive component has hover, active, and focus states in both themes; 
 - **SiteHeader:** name, nav, language switcher, theme toggle. Contact is a text link. Current page marked by weight and underline. Phone menu closes with Escape.
 - **LanguageSwitcher:** language names, not flags; marks current.
 - **ThemeToggle:** real button with accessible name and state.
-- **SiteFooter:** contact and social links in one compact group.
+- **SiteFooter:** opens with wide, low hills instead of a straight rule, on `surface`. Name and summary, page links, then copyright, social links, and Back to top. The same on every page; only the homepage builds the airfield on it.
 - **Container, SectionHeading:** shared width, gutters, heading rhythm.
 - **ProjectCard:** name, problem, contribution, category, technologies. Featured gets a wider layout. No nested boxes.
 - **ArticleListItem:** divider-separated row, not a card. Date in `meta`, then title and summary.

@@ -14,8 +14,8 @@ interface Props {
   locale?: Locale;
   /** Sample pages stay out of search engines. */
   noindex?: boolean;
-  /** The homepage ends on its own contact section instead. */
-  footer?: boolean;
+  /** 'joined' lets the footer's ground rise into the last section, which the homepage builds on. */
+  footer?: 'spaced' | 'joined';
   /** This page's path in each locale, for the language switch and hreflang. */
   alternates?: Record<Locale, string>;
 }
@@ -25,7 +25,7 @@ const {
   description,
   locale = defaultLocale,
   noindex = false,
-  footer = true,
+  footer = 'spaced',
   alternates,
 } = Astro.props;
 
@@ -111,6 +111,6 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
     <main id="main" class="grow">
       <slot />
     </main>
-    {footer && <SiteFooter locale={locale} />}
+    <SiteFooter locale={locale} joined={footer === 'joined'} />
   </body>
 </html>

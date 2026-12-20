@@ -1,15 +1,23 @@
 ---
-import PaperIcon from './PaperIcon.astro';
-import { profile } from '../data';
+import { navigation, profile } from '../data';
 import type { Locale } from '../i18n/config';
 import { localePath, t } from '../i18n/utils';
+import { GROUND_HEIGHT, groundLine } from '../lib/ground';
+import PaperIcon from './PaperIcon.astro';
 
 interface Props {
   locale: Locale;
+  /** The ground rises into the end of the page instead of starting below it. */
+  joined?: boolean;
 }
 
-const { locale } = Astro.props;
-const links = [
+const { locale, joined = false } = Astro.props;
+const line = groundLine();
+const pages = [
+  ...navigation.map(({ href, key }) => ({ href, label: t(locale, key) })),
+  { href: '/#contact', label: t(locale, 'nav.contact') },
+];
+const contacts = [
   ...(profile.email
     ? [{ label: t(locale, 'contact.email'), href: `mailto:${profile.email}` }]
     : []),
@@ -17,20 +25,65 @@ const links = [
 ];
 ---
 
-<footer class="mt-16 border-t border-border lg:mt-24">
-  <div class="page-gutter flex flex-wrap items-center gap-x-6 py-4">
-    <p class="mr-auto text-muted">
-      {profile.name}, {profile.role[locale].toLowerCase()}
-    </p>
-    {links.map(({ label, href }) => (
-      <a class="text-action" href={href}>
-        {label}
-        <PaperIcon class="link-mark" />
-      </a>
-    ))}
-    <a class="text-action" href={localePath(locale, '/#contact')}>
-      {t(locale, 'hero.contact')}
-      <PaperIcon class="link-mark" />
-    </a>
+<footer
+  class:list={['relative overflow-x-clip', !joined && 'mt-16 lg:mt-24']}
+  style={joined ? `margin-top:-${GROUND_HEIGHT}px` : undefined}
+>
+  {/* Wider than a phone, so the hills stay wide there too. */}
+  <svg
+    viewBox={`0 0 1000 ${GROUND_HEIGHT}`}
+    height={GROUND_HEIGHT}
+    preserveAspectRatio="none"
+    class="relative left-full block w-full min-w-4xl -translate-x-full"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d={`${line}V${GROUND_HEIGHT}H0Z`} class="fill-surface"></path>
+    <path
+      d={line}
+      fill="none"
+      class="stroke-border-strong"
+      stroke-width="1.5"
+      vector-effect="non-scaling-stroke"
+    ></path>
+  </svg>
+
+  {/* One pixel up, so no hairline shows between the hills and the ground below them. */}
+  <div class="-mt-px bg-surface">
+    <div class="page-gutter grid gap-x-16 gap-y-8 pt-8 pb-6 md:grid-cols-[1fr_auto]">
+      <div class="flex max-w-[440px] flex-col gap-2">
+        <p class="type-h3">{profile.name}</p>
+        <p class="text-muted">{t(locale, 'site.description')}</p>
+      </div>
+
+      <nav aria-label={t(locale, 'footer.nav')}>
+        <ul class="grid grid-cols-2 gap-x-10 sm:grid-cols-3">
+          {pages.map(({ href, label }) => (
+            <li>
+              <a class="text-action" href={localePath(locale, href)}>
+                {label}
+                <PaperIcon class="link-mark" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-x-6 md:col-span-2">
+        <p class="mr-auto text-[0.9375rem] text-muted">
+          {`© ${new Date().getFullYear()} ${profile.name}`}
+        </p>
+        {contacts.map(({ label, href }) => (
+          <a class="text-action" href={href}>
+            {label}
+            <PaperIcon class="link-mark" />
+          </a>
+        ))}
+        <a class="text-action" href="#top">
+          {t(locale, 'footer.top')}
+          <PaperIcon class="link-mark" />
+        </a>
+      </div>
+    </div>
   </div>
 </footer>

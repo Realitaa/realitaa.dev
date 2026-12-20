@@ -1,0 +1,247 @@
+---
+import { HILLTOP, groundAt, standOn } from '../../lib/ground';
+import PaperPlane from '../PaperPlane.astro';
+import PlaneColorProbes from '../PlaneColorProbes.astro';
+import PaperCut, { type Panel } from './PaperCut.astro';
+
+const wheel = (x: number, y: number, r = 4): Panel => ({
+  d: `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`,
+  light: 'ink',
+});
+
+const tower: Panel[] = [
+  // Annex, with a door.
+  { d: 'M28 320V284H104V320Z', light: 82 },
+  { d: 'M104 320V284L132 290V320Z', light: 30 },
+  { d: 'M22 284L36 274H112L104 284Z', light: 100 },
+  { d: 'M104 284L112 274L138 290H132Z', light: 48 },
+  { d: 'M38 320V298H50V320Z', light: 'glass' },
+  // Shaft: three faces, narrowing towards the cab.
+  { d: 'M58 274L65 122H76L73 274Z', light: 96 },
+  { d: 'M73 274L76 122H90L93 274Z', light: 70 },
+  { d: 'M93 274L90 122H97L104 274Z', light: 22 },
+  { d: 'M80 146H86V158H80Z', light: 'glass' },
+  { d: 'M80 186H86V198H80Z', light: 'glass' },
+  { d: 'M80 226H87V238H80Z', light: 'glass' },
+  // Collar and walkway.
+  { d: 'M65 122L48 102H82L83 122Z', light: 62 },
+  { d: 'M83 122L82 102H114L97 122Z', light: 18 },
+  { d: 'M42 102V95H92V102Z', light: 100 },
+  { d: 'M92 102V95H120V102Z', light: 45 },
+  // Cab: the windows lean outwards, as they do on a real tower.
+  { d: 'M52 95L43 64H64L66 95Z', light: 'glass' },
+  { d: 'M66 95L64 64H95L93 95Z', light: 'glass' },
+  { d: 'M93 95L95 64H119L110 95Z', light: 'glass' },
+  // Roof and the box that carries the mast.
+  { d: 'M38 64L54 52H92L96 64Z', light: 100 },
+  { d: 'M96 64L92 52H108L124 64Z', light: 42 },
+  { d: 'M68 52V42H86V52Z', light: 88 },
+  { d: 'M86 52V42H95V52Z', light: 30 },
+];
+const mast = 'M80 42V8M73 20H87M76 13H84M104 52V36';
+
+/** A tractor with two baggage carts, driving to the right. */
+const baggageTrain: Panel[] = [
+  { d: 'M2 22H34V26H2Z', light: 40 },
+  { d: 'M5 22V10H17V22Z', light: 92 },
+  { d: 'M17 22V13H30V22Z', light: 60 },
+  { d: 'M42 22H74V26H42Z', light: 40 },
+  { d: 'M45 22V14H58V22Z', light: 70 },
+  { d: 'M58 22V8H71V22Z', light: 96 },
+  { d: 'M82 25V15H93V4H106V15H118V25Z', light: 88 },
+  { d: 'M96 15V7H103V15Z', light: 'glass' },
+  wheel(9, 27, 3),
+  wheel(27, 27, 3),
+  wheel(49, 27, 3),
+  wheel(67, 27, 3),
+  wheel(90, 26),
+  wheel(110, 26),
+];
+
+const fuelTruck: Panel[] = [
+  { d: 'M2 28V23H76V28Z', light: 35 },
+  { d: 'M4 23V9L9 5H47L51 9V23Z', light: 94 },
+  { d: 'M4 23V16H51V23Z', light: 58 },
+  { d: 'M55 28V8H68L77 18V28Z', light: 82 },
+  { d: 'M60 17V11H67L73 17Z', light: 'glass' },
+  wheel(14, 29),
+  wheel(25, 29),
+  wheel(66, 29),
+];
+
+/** The "follow me" car, with its checkered board. */
+const followMeCar: Panel[] = [
+  { d: 'M16 10V2H36V10Z', light: 100 },
+  { d: 'M16 6V2H21V6ZM26 6V2H31V6ZM21 10V6H26V10ZM31 10V6H36V10Z', light: 'ink' },
+  { d: 'M2 25V18L12 17L18 10H35L43 17L50 19V25Z', light: 86 },
+  { d: 'M17 17L21 12H34L39 17Z', light: 'glass' },
+  wheel(13, 25),
+  wheel(40, 25),
+];
+
+const cloud: Panel[] = [
+  {
+    d: 'M14 58C2 58 0 42 12 39C10 24 30 17 40 26C46 6 78 4 86 22C100 12 122 20 120 36C138 34 142 58 126 58Z',
+    light: 97,
+  },
+  { d: 'M14 58C6 58 2 50 6 44C30 52 100 52 133 44C138 50 134 58 126 58Z', light: 66 },
+];
+
+/** Placed beside the contact details on wide screens, across the whole scene below them. */
+const clouds = [
+  { class: 'top-[16%] left-[62%] w-32 lg:left-[58%] lg:w-40', drift: 46, seconds: 26, start: 0.3 },
+  {
+    class: 'top-[4%] left-[12%] w-20 lg:top-[8%] lg:left-[84%]',
+    drift: -34,
+    seconds: 34,
+    start: 0.7,
+  },
+];
+const nearCloud = {
+  class: 'top-[38%] left-[2%] w-28 lg:top-[36%] lg:left-[85%] lg:w-36',
+  drift: 60,
+  seconds: 21,
+  start: 0.5,
+};
+const driftStyle = ({ drift, seconds, start }: typeof nearCloud) =>
+  `--drift:${drift}px;animation-duration:${seconds}s;animation-delay:${-seconds * start}s`;
+---
+
+<div
+  data-airfield
+  data-plane-band
+  class="pointer-events-none relative h-96 overflow-clip lg:absolute lg:inset-0 lg:h-auto"
+  aria-hidden="true"
+>
+  {clouds.map((item) => (
+    <div data-cloud class:list={['absolute', item.class]} style={driftStyle(item)}>
+      <PaperCut width={140} height={60} panels={cloud} class="h-auto w-full opacity-80" />
+    </div>
+  ))}
+
+  {/* Behind the tower, so airplanes disappear for a moment when they pass it. */}
+  <canvas data-plane-canvas class="invisible absolute inset-0 size-full"></canvas>
+  <live-plane
+    data-passes
+    class="absolute top-[14%] left-[8%] block aspect-4/3 w-36 lg:top-[26%] lg:left-[54%] lg:w-48"
+  >
+    <div data-plane-still>
+      <PaperPlane pose="centered" />
+    </div>
+    <PlaneColorProbes />
+  </live-plane>
+
+  {/* As wide as the ground in SiteFooter.astro, and aligned with it. */}
+  <div data-ground class="absolute inset-y-0 right-0 w-full min-w-4xl">
+    <div
+      class="absolute h-[62%] -translate-x-1/2 lg:h-1/2"
+      style={`left:${HILLTOP * 100}%;bottom:${groundAt(HILLTOP) - 5}px`}
+    >
+      <PaperCut width={160} height={320} panels={tower} lines={mast} class="h-full w-auto" />
+    </div>
+    <div data-vehicle style={`transform:${standOn(0.86)}`}>
+      <PaperCut width={80} height={33} panels={fuelTruck} />
+    </div>
+    <div data-vehicle data-route="0.94 0.98 13" style={`transform:${standOn(0.95)}`}>
+      <PaperCut width={52} height={29} panels={followMeCar} />
+    </div>
+    <div data-vehicle data-route="0.6 0.745 22" style={`transform:${standOn(0.67)}`}>
+      <PaperCut width={120} height={30} panels={baggageTrain} />
+    </div>
+  </div>
+
+  <div data-cloud class:list={['absolute', nearCloud.class]} style={driftStyle(nearCloud)}>
+    <PaperCut width={140} height={60} panels={cloud} class="h-auto w-full" />
+  </div>
+</div>
+
+<style>
+  [data-ground] {
+    container-type: inline-size;
+  }
+
+  [data-vehicle] {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    transform-origin: bottom;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-cloud] {
+      animation: cloud-drift ease-in-out infinite alternate;
+    }
+
+    [data-airfield][data-idle] [data-cloud] {
+      animation-play-state: paused;
+    }
+  }
+
+  /* The still airplane would vanish once the first live one takes off. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    live-plane:not([data-settled]) [data-plane-still] {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes cloud-drift {
+    from {
+      transform: translateX(calc(var(--drift) * -1));
+    }
+    to {
+      transform: translateX(var(--drift));
+    }
+  }
+</style>
+
+<script>
+  import { standOn } from '../../lib/ground';
+  import { defineLivePlane } from '../../lib/plane/element';
+
+  defineLivePlane();
+
+  /** Out and back along the ground, easing at both ends and turning around like a sheet of paper. */
+  function drive(vehicle: HTMLElement): Animation {
+    const [from, to, seconds] = vehicle.dataset.route!.split(' ').map(Number);
+    const turn = 0.03;
+    const steps = 24;
+    const half = (start: number, a: number, b: number): Keyframe[] =>
+      Array.from({ length: steps + 1 }, (_, i) => {
+        const progress = (1 - Math.cos((i / steps) * Math.PI)) / 2;
+        return {
+          offset: start + (i / steps) * (0.5 - turn),
+          transform: standOn(a + (b - a) * progress, Math.sign(b - a)),
+        };
+      });
+    const there = half(0, from, to);
+    const back = half(0.5, to, from);
+    const frames = [...there, ...back, { offset: 1, transform: there[0].transform }];
+    return vehicle.animate(frames, { duration: seconds * 1000, iterations: Infinity });
+  }
+
+  const airfield = document.querySelector<HTMLElement>('[data-airfield]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (airfield) {
+    let animations: Animation[] = [];
+    let onScreen = false;
+    const update = () => {
+      if (reduced.matches) {
+        for (const animation of animations) animation.cancel();
+        animations = [];
+      } else if (onScreen && animations.length === 0) {
+        const vehicles = airfield.querySelectorAll<HTMLElement>('[data-route]');
+        animations = Array.from(vehicles, drive);
+      }
+      airfield.toggleAttribute('data-idle', !onScreen);
+      for (const animation of animations) {
+        if (onScreen) animation.play();
+        else animation.pause();
+      }
+    };
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    }).observe(airfield);
+    reduced.addEventListener('change', update);
+  }
+</script>
