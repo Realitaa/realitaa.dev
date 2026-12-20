@@ -60,7 +60,7 @@ const contacts = [
         <ul class="grid grid-cols-2 gap-x-10 sm:grid-cols-3">
           {pages.map(({ href, label }) => (
             <li>
-              <a class="text-action" href={localePath(locale, href)}>
+              <a class="text-action" data-footer-link href={localePath(locale, href)}>
                 {label}
                 <PaperIcon class="link-mark" />
               </a>
@@ -74,12 +74,12 @@ const contacts = [
           {`© ${new Date().getFullYear()} ${profile.name}`}
         </p>
         {contacts.map(({ label, href }) => (
-          <a class="text-action" href={href}>
+          <a class="text-action" data-footer-link href={href}>
             {label}
             <PaperIcon class="link-mark" />
           </a>
         ))}
-        <a class="text-action" href="#top">
+        <a class="text-action" data-footer-link href="#top">
           {t(locale, 'footer.top')}
           <PaperIcon class="link-mark" />
         </a>
@@ -87,3 +87,29 @@ const contacts = [
     </div>
   </div>
 </footer>
+
+<style>
+  /*
+   * The paper mark keeps its space inside the link, so the link never changes width on hover
+   * and the links beside it stay still. The negative end margin hides that space from the
+   * layout, so the menu keeps its resting width. At rest the underline stops at the text;
+   * on hover it runs under the mark too.
+   */
+  [data-footer-link] {
+    margin-inline-end: -1.35em;
+    background-size:
+      0 2px,
+      calc(100% - 1.35em) 1px;
+  }
+
+  [data-footer-link] :global(.link-mark) {
+    width: 1em;
+    margin-inline-start: 0.35em;
+  }
+
+  [data-footer-link]:is(:hover, :focus-visible) {
+    background-size:
+      100% 2px,
+      100% 1px;
+  }
+</style>
