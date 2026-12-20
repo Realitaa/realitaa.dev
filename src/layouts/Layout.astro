@@ -2,6 +2,7 @@
 // oxlint-disable-next-line import/no-unassigned-import -- global stylesheet is applied by side effect
 import '../styles/global.css';
 import { Font } from 'astro:assets';
+import Courier from '../components/Courier.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { profile } from '../data';
@@ -64,18 +65,38 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
           return title;
         }
       };
+      // A departing page has faded behind the airplane (courier.ts), so there titles stay put.
       addEventListener('pageswap', (event) => {
-        if (event.viewTransition && event.activation) {
+        const root = document.documentElement;
+        root.toggleAttribute('data-left', true);
+        if (event.viewTransition && event.activation && !root.hasAttribute('data-departing')) {
           nameTitle(event.activation.entry.url, location.href);
         }
       });
+      const restore = () => {
+        const root = document.documentElement;
+        root.removeAttribute('data-left');
+        root.removeAttribute('data-departing');
+        const courier = document.querySelector('[data-courier]');
+        if (courier) courier.hidden = true;
+      };
+      addEventListener('pageshow', (event) => event.persisted && restore());
       addEventListener('pagereveal', async (event) => {
+        restore();
         // Also runs when the back button restores a page, so clear what the last visit left behind.
         for (const title of document.querySelectorAll('[data-title]')) {
           title.style.viewTransitionName = '';
         }
         const root = document.documentElement;
         root.toggleAttribute('data-transitioned', Boolean(event.viewTransition));
+        if (event.viewTransition) {
+          root.toggleAttribute('data-arriving', true);
+          const arrived = () => {
+            root.removeAttribute('data-arriving');
+            dispatchEvent(new Event('plane-arrived'));
+          };
+          event.viewTransition.finished.then(arrived, arrived);
+        }
         const from = window.navigation?.activation?.from?.url;
         if (!event.viewTransition || !from) return;
         const title = nameTitle(location.href, from);
@@ -83,6 +104,24 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
         if (title) title.style.viewTransitionName = '';
       });
     </script>
+    {/* Inline: Chrome sometimes dropped the transition while this rule was in the stylesheet. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    {/* The airplane lands once the page is there, so the first frame waits for the content. */}
+    <link rel="expect" href="#main" blocking="render" />
+    {/* Starts loading a page when its link is hovered or pressed. */}
+    <script
+      is:inline
+      type="speculationrules"
+      set:html={JSON.stringify({
+        prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
+      })}
+    />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -112,5 +151,6 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
       <slot />
     </main>
     <SiteFooter locale={locale} joined={footer === 'joined'} />
+    <Courier />
   </body>
 </html>

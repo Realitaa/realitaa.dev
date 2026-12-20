@@ -1,0 +1,32 @@
+---
+import PaperPlane from './PaperPlane.astro';
+import PlaneColorProbes from './PlaneColorProbes.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+{/* The hero airplane at rest: it sways in place, with its trail. Give it a width. */}
+<div data-plane-band class:list={['relative', className]}>
+  {/* Larger than the box, because the trail runs past it on the left. */}
+  <canvas
+    data-plane-canvas
+    aria-hidden="true"
+    class="pointer-events-none invisible absolute top-[-30%] left-[-70%] h-[160%] w-[174%] max-w-none"
+  ></canvas>
+  <live-plane data-rest class="block aspect-4/3 w-full">
+    <div data-plane-still>
+      <PaperPlane pose="hero" />
+    </div>
+    <PlaneColorProbes />
+  </live-plane>
+</div>
+
+<script>
+  import { defineLivePlane } from '../lib/plane/element';
+
+  defineLivePlane();
+</script>

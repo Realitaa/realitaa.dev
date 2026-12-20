@@ -134,17 +134,17 @@ export function createPlaneScene(
 
       for (const { points, weight } of creases) {
         const world = points.map((point) => toWorld(pose, point));
-        stage.line(world, 0.7 * weight, () => 0.35 + 0.55 * weight, 0.003);
+        stage.line(world, 0.7 * weight * stage.fineness, () => 0.35 + 0.55 * weight, 0.003);
       }
       stage.strokeLines();
 
       const { trail } = pose;
       stage.line(
         trail.map(({ point }) => point),
-        0.9,
+        0.9 * stage.fineness,
         (s) => trail[Math.round(s * (trail.length - 1))].opacity,
       );
-      stage.strokeLines([13, 6.5], -time * 16);
+      stage.strokeLines([13 * stage.fineness, 6.5 * stage.fineness], -time * 16 * stage.fineness);
     },
   };
 }

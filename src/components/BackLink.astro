@@ -1,6 +1,6 @@
 ---
 import PaperIcon from './PaperIcon.astro';
-import PaperPlane from './PaperPlane.astro';
+import RestingPlane from './RestingPlane.astro';
 
 interface Props {
   href: string;
@@ -17,6 +17,6 @@ const { href, label } = Astro.props;
     <PaperIcon class="link-mark" />
   </a>
   <div data-plane-stage class="w-24 shrink-0">
-    <PaperPlane pose="hero" />
+    <RestingPlane />
   </div>
 </div>

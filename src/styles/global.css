@@ -233,32 +233,58 @@
 }
 
 /*
- * Page transitions: the airplane flies from its place on one page to its place on the next, and a
- * clicked title travels into its heading. Browsers without support simply load the page.
+ * Page transitions. A clicked link sends the airplane to the middle of the screen (courier.ts) while
+ * the page fades; once the next page is there, the airplane flies on to its place. Back and forward
+ * have no link to start from: the airplane comes in from the left, and a title travels into its
+ * heading. Browsers without support simply load the page. Layout.astro turns the transitions on.
  */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
 
-[data-plane-stage] {
+[data-plane-stage],
+[data-courier] {
   view-transition-name: paper-plane;
 }
 
-::view-transition-group(root) {
-  animation-duration: 220ms;
+/* Only the airplane in the middle of the screen leaves a page, never the one in its header. */
+[data-left] [data-plane-stage] {
+  view-transition-name: none;
+}
+
+[data-departing] body > :is(main, footer) {
+  opacity: 0.12;
+  transition: opacity 320ms ease-out;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 380ms;
 }
 
 ::view-transition-group(paper-plane) {
   z-index: 1;
-  animation-duration: 750ms;
+  animation-duration: 700ms;
   animation-timing-function: cubic-bezier(0.45, 0.05, 0.2, 1);
 }
 
 /* An arc on top of the straight move, so it flies instead of sliding. */
 ::view-transition-image-pair(paper-plane) {
-  animation: flight-arc 750ms ease-in-out;
+  animation: flight-arc 700ms ease-in-out;
+}
+
+/* Both pictures show the same airplane, so one quickly takes over from the other. */
+::view-transition-old(paper-plane),
+::view-transition-new(paper-plane) {
+  animation-duration: 160ms;
+  /* The arc above resets the inherited fill, and the old picture would come back. */
+  animation-fill-mode: both;
+}
+
+::view-transition-new(paper-plane):only-child {
+  animation: fly-in 700ms cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+/* The next page has no place for it in view. */
+::view-transition-old(paper-plane):only-child {
+  animation: fly-out 700ms cubic-bezier(0.5, 0, 0.8, 0.6) both;
 }
 
 ::view-transition-group(title) {
@@ -279,6 +305,18 @@
 
 [data-title] {
   width: fit-content;
+}
+
+@keyframes fly-in {
+  from {
+    transform: translate(-100vw, 12vh) rotate(-6deg);
+  }
+}
+
+@keyframes fly-out {
+  to {
+    transform: translate(90vw, -50vh) rotate(-8deg);
+  }
 }
 
 @keyframes flight-arc {

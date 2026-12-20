@@ -84,6 +84,8 @@ export interface Stage {
   colors: PlaneColors;
   /** Device pixels per CSS pixel. */
   ratio: number;
+  /** Line width and dash factor: small airplanes get finer lines, as in their still drawing. */
+  fineness: number;
   /** World units from the drawing centre to the left and right canvas edges, at z = 0. */
   edges: { left: number; right: number };
   resize(frame: Frame): void;
@@ -173,6 +175,7 @@ export function createStage(canvas: HTMLCanvasElement, colors: PlaneColors): Sta
     gl,
     colors,
     ratio: 1,
+    fineness: 1,
     edges: { left: -4, right: 4 },
     program,
 
@@ -183,6 +186,7 @@ export function createStage(canvas: HTMLCanvasElement, colors: PlaneColors): Sta
       gl.viewport(0, 0, canvas.width, canvas.height);
       unit = Math.max(1, (stageHeight * stage.ratio) / VIEW_HEIGHT);
       stage.aim(centerX, centerY);
+      stage.fineness = Math.min(1, Math.max(0.5, stageHeight / VIEW_HEIGHT / 27));
       stage.edges = {
         left: (-centerX * stage.ratio) / unit,
         right: ((width - centerX) * stage.ratio) / unit,

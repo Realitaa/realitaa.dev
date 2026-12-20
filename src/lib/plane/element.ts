@@ -10,7 +10,7 @@ const CENTRE = [-0.85, -0.52];
 /**
  * The live airplane. It draws on the canvas of the nearest [data-plane-band] and replaces the still
  * drawing inside it. With `data-hover` it only hovers in the middle of its box: no arrival, no
- * trail, and nothing to throw. With `data-passes` it crosses the whole band every few seconds; its
+ * trail, and nothing to throw. With `data-rest` it only skips the arrival. With `data-passes` it crosses the whole band every few seconds; its
  * box then only sets the size.
  */
 class LivePlane extends HTMLElement {
@@ -78,8 +78,8 @@ class LivePlane extends HTMLElement {
     );
     this.#band.addEventListener('pointerleave', () => (this.#pointer = [0, 0]), { signal });
 
-    // The browser photographs the still drawing for the page transition, not the canvas.
-    window.addEventListener('pageswap', () => this.#showStill(true), { signal });
+    // The browser photographs the page for the transition, so the canvas needs a fresh frame.
+    window.addEventListener('pageswap', () => this.#draw(), { signal });
     window.addEventListener('pageshow', () => this.#update(), { signal });
   }
 
@@ -103,6 +103,13 @@ class LivePlane extends HTMLElement {
       this.hasAttribute('data-passes') ? import('./passes') : null,
     ]);
     this.#passes = passes;
+    // The hero draws outside the box that a page transition moves, so it waits for the landing.
+    const root = document.documentElement;
+    if (this.querySelector('[data-plane-stage]') && root.hasAttribute('data-arriving')) {
+      await new Promise((resolve) => {
+        window.addEventListener('plane-arrived', resolve, { once: true });
+      });
+    }
     const canvas = this.#find<HTMLCanvasElement>('[data-plane-canvas]');
     const scene = createPlaneScene(canvas, readColors(this));
     this.#loading = false;
@@ -113,7 +120,8 @@ class LivePlane extends HTMLElement {
       return;
     }
     this.#scene = scene;
-    if (!this.#hovers && !document.documentElement.hasAttribute('data-transitioned')) {
+    const arrives = !this.#hovers && !this.hasAttribute('data-rest');
+    if (arrives && !document.documentElement.hasAttribute('data-transitioned')) {
       this.#throwing = flight.ARRIVAL_START;
     }
 
@@ -122,13 +130,16 @@ class LivePlane extends HTMLElement {
       // The canvas, not the band: it may reach further than the band does.
       const area = canvas.getBoundingClientRect();
       const box = this.getBoundingClientRect();
-      this.#size = { width: area.width, height: area.height, unit: box.height / VIEW_HEIGHT };
+      // Undoes a running transform, or an airplane that starts out tiny would stay blurred.
+      const full = canvas.offsetWidth / (area.width || 1);
+      const [width, height, stage] = [area.width * full, area.height * full, box.height * full];
+      this.#size = { width, height, unit: stage / VIEW_HEIGHT };
       scene.stage.resize({
-        width: area.width,
-        height: area.height,
-        centerX: box.left - area.left + box.width / 2,
-        centerY: box.top - area.top + box.height / 2,
-        stage: box.height,
+        width,
+        height,
+        centerX: (box.left - area.left + box.width / 2) * full,
+        centerY: (box.top - area.top + box.height / 2) * full,
+        stage,
       });
       this.#draw();
     });

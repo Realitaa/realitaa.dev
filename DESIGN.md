@@ -312,7 +312,8 @@ No pill shapes.
   - Technologies: rings of logos turn slowly clockwise, stop under the pointer, and stand still under reduced motion.
   - Domain headings: CSS scroll-driven, static where unsupported.
   - Airfield, homepage only: an airplane passes every few seconds, clouds drift sideways, and two vehicles drive along the ground. All of it stops off screen and stands still under reduced motion. Airplanes stay out of the contact text.
-  - Page transitions: the plane between `[data-plane-stage]` elements, and a clicked title into its heading. Plain navigation where unsupported.
+  - Page transitions, at least 1 second: the mark of the clicked link becomes the plane and flies to the middle of the screen while the page fades. It sways there until the next page is ready, then flies to its place in that header, or in the hero. Header links have no mark, so there it comes in from the left edge. Back and forward bring it in from the left and carry a title into its heading. Plain navigation where unsupported or under reduced motion.
+  - Page headers: the plane at rest sways like the hero.
 - Hero plane: calm drift with no visible repeat. It runs only while on screen in a visible tab, and stays a still drawing under reduced motion.
 - No scroll hijacking, parallax, custom cursors, loading screens, or other loops.
 - Links rest in `link` (`#85684e` / `#629fce`) with a faint underline. On hover the text brightens and a bright line fills in from the left (`link-line`). Once the line is full, a small paper plane (`PaperIcon`, `link-mark`) fades in after the text and leaves as soon as the pointer does. Throw it is the only link without it.
