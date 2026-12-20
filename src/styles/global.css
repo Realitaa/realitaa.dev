@@ -42,6 +42,13 @@
 }
 
 @layer base {
+  /* Anchor links and programmatic scrolls glide; people who ask for less motion jump. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     @apply min-h-dvh overflow-x-clip bg-background font-sans text-text;
   }
