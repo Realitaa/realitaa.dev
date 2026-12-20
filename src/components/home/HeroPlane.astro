@@ -2,65 +2,99 @@
 import type { Locale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
 import PaperPlane from '../PaperPlane.astro';
+import PlaneColorProbes from '../PlaneColorProbes.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const control =
+  'min-h-11 px-2 text-[0.8125rem] underline decoration-1 underline-offset-4 hover:decoration-2';
 ---
 
-{/* data-plane-stage marks where the airplane rests, so a later page transition can land here. */}
-<hero-plane data-plane-stage class="relative block aspect-4/3 w-full">
-  <div data-plane-still class="absolute inset-0">
+<hero-plane class="relative block aspect-4/3 w-full">
+  {/* Page transitions start and land here. */}
+  <div data-plane-stage class="absolute inset-0">
     <PaperPlane pose="hero" />
   </div>
-  <canvas
-    data-plane-canvas
-    aria-hidden="true"
-    width="800"
-    height="600"
-    class="invisible absolute inset-0 size-full"
-  ></canvas>
-  {/* The renderer reads theme colors from these, already resolved by the browser. */}
-  <span hidden data-color="lit" class="text-paper-lit"></span>
-  <span hidden data-color="shade" class="text-paper-shade"></span>
-  <span hidden data-color="ink" class="text-primary"></span>
-  <button
-    type="button"
-    hidden
-    data-plane-toggle
-    data-label-pause={t(locale, 'hero.pause')}
-    data-label-play={t(locale, 'hero.play')}
-    class="absolute right-0 bottom-0 min-h-11 px-2 text-[0.8125rem] text-muted underline decoration-1 underline-offset-4 hover:text-text hover:decoration-2 active:text-primary lg:right-10"
-  >
-    {t(locale, 'hero.pause')}
-  </button>
+  <PlaneColorProbes />
+  <div data-plane-controls hidden class="absolute right-0 bottom-0 z-10 flex gap-3 lg:right-10">
+    <button
+      type="button"
+      data-plane-throw
+      class:list={[control, 'font-medium text-primary hover:text-primary-hover active:text-text']}
+    >
+      {t(locale, 'hero.throw')}
+    </button>
+    <button
+      type="button"
+      data-plane-toggle
+      data-label-pause={t(locale, 'hero.pause')}
+      data-label-play={t(locale, 'hero.play')}
+      class:list={[control, 'text-muted hover:text-text active:text-primary']}
+    >
+      {t(locale, 'hero.pause')}
+    </button>
+  </div>
 </hero-plane>
 
+<style>
+  [data-plane-controls][hidden] {
+    display: none;
+  }
+
+  /*
+   * The page opens with the airplane flying in, so the still drawing waits for the script. If the
+   * script never takes over, the drawing shows up by itself. Arriving through a page transition
+   * skips the wait, because the airplane is already on its way.
+   */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-transitioned])) hero-plane:not([data-settled]) [data-plane-stage] {
+      animation: still-fallback 1ms 2.5s both;
+    }
+  }
+
+  @keyframes still-fallback {
+    from {
+      visibility: hidden;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+</style>
+
 <script>
-  import type { PlaneColors, PlaneScene } from '../../lib/plane/scene';
-  import type { Vec3 } from '../../lib/plane/geometry';
+  import { onThemeChange, readColors } from '../../lib/plane/live';
+  import type { PlaneScene } from '../../lib/plane/scene';
+
+  type Flight = typeof import('../../lib/plane/flight');
 
   class HeroPlane extends HTMLElement {
     #scene: PlaneScene | null = null;
+    #flight!: Flight;
     #cleanup = new AbortController();
     #observers: { disconnect(): void }[] = [];
     #frame = 0;
     #last = 0;
     #time = 0;
+    /** Seconds into the current throw, or null at rest. */
+    #throwing: number | null = null;
+    #pointer: [number, number] = [0, 0];
+    #lean: [number, number] = [0, 0];
     #onScreen = false;
     #paused = false;
     #loading = false;
     #failed = false;
     #reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-    get #canvas() {
-      return this.querySelector<HTMLCanvasElement>('[data-plane-canvas]')!;
+    #find<T extends HTMLElement>(selector: string): T {
+      return (this.querySelector<T>(selector) ?? this.#hero.querySelector<T>(selector))!;
     }
 
-    get #toggle() {
-      return this.querySelector<HTMLButtonElement>('[data-plane-toggle]')!;
+    get #hero() {
+      return this.closest<HTMLElement>('[data-hero]')!;
     }
 
     connectedCallback() {
@@ -69,20 +103,42 @@ const { locale } = Astro.props;
         this.#onScreen = entry.isIntersecting;
         this.#update();
       });
-      visibility.observe(this);
+      visibility.observe(this.#hero);
       this.#observers.push(visibility);
       document.addEventListener('visibilitychange', () => this.#update(), { signal });
       this.#reduced.addEventListener('change', () => this.#update(), { signal });
-      this.#toggle.addEventListener(
+
+      this.#find('[data-plane-toggle]').addEventListener(
+        'click',
+        () => this.#setPaused(!this.#paused),
+        { signal },
+      );
+      this.#find('[data-plane-throw]').addEventListener(
         'click',
         () => {
-          this.#paused = !this.#paused;
-          const { labelPlay, labelPause } = this.#toggle.dataset;
-          this.#toggle.textContent = (this.#paused ? labelPlay : labelPause) ?? '';
-          this.#update();
+          this.#throwing ??= 0;
+          this.#setPaused(false);
         },
         { signal },
       );
+
+      this.#hero.addEventListener(
+        'pointermove',
+        (event) => {
+          if (event.pointerType !== 'mouse') return;
+          const box = this.#hero.getBoundingClientRect();
+          this.#pointer = [
+            ((event.clientX - box.left) / box.width) * 2 - 1,
+            1 - ((event.clientY - box.top) / box.height) * 2,
+          ];
+        },
+        { signal, passive: true },
+      );
+      this.#hero.addEventListener('pointerleave', () => (this.#pointer = [0, 0]), { signal });
+
+      // The browser photographs the still drawing for the page transition, not the canvas.
+      window.addEventListener('pageswap', () => this.#showStill(true), { signal });
+      window.addEventListener('pageshow', () => this.#update(), { signal });
     }
 
     disconnectedCallback() {
@@ -91,45 +147,63 @@ const { locale } = Astro.props;
       cancelAnimationFrame(this.#frame);
     }
 
-    #readColors(): PlaneColors {
-      const read = (name: string): Vec3 => {
-        const element = this.querySelector(`[data-color="${name}"]`)!;
-        const [r, g, b] = getComputedStyle(element)
-          .color.match(/[\d.]+/g)!
-          .map(Number);
-        return [r / 255, g / 255, b / 255];
-      };
-      return { lit: read('lit'), shade: read('shade'), ink: read('ink') };
+    #setPaused(paused: boolean) {
+      this.#paused = paused;
+      const toggle = this.#find('[data-plane-toggle]');
+      const { labelPlay, labelPause } = toggle.dataset;
+      toggle.textContent = (paused ? labelPlay : labelPause) ?? '';
+      this.#update();
+    }
+
+    #showStill(still: boolean) {
+      this.toggleAttribute('data-settled', true);
+      this.#find('[data-plane-canvas]').classList.toggle('invisible', still);
+      this.#find('[data-plane-stage]').classList.toggle('invisible', !still);
     }
 
     async #start() {
       this.#loading = true;
-      const { createPlaneScene } = await import('../../lib/plane/scene');
-      const scene = createPlaneScene(this.#canvas, this.#readColors());
+      const [{ createPlaneScene }, flight] = await Promise.all([
+        import('../../lib/plane/scene'),
+        import('../../lib/plane/flight'),
+      ]);
+      const canvas = this.#find<HTMLCanvasElement>('[data-plane-canvas]');
+      const scene = createPlaneScene(canvas, readColors(this));
       this.#loading = false;
+      this.#flight = flight;
       if (!scene) {
         this.#failed = true;
+        this.#update();
         return;
       }
       this.#scene = scene;
+      if (!document.documentElement.hasAttribute('data-transitioned')) {
+        this.#throwing = flight.ARRIVAL_START;
+      }
 
-      const size = new ResizeObserver(() => {
-        scene.resize(this.clientWidth, this.clientHeight, devicePixelRatio);
-        scene.draw(this.#time);
-      });
-      size.observe(this);
-
-      const recolor = () => {
-        scene.setColors(this.#readColors());
-        scene.draw(this.#time);
-      };
-      const theme = new MutationObserver(recolor);
-      theme.observe(document.querySelector('meta[name="color-scheme"]')!, { attributes: true });
       const { signal } = this.#cleanup;
-      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor, { signal });
-      this.#observers.push(size, theme);
+      const size = new ResizeObserver(() => {
+        const band = this.#hero.getBoundingClientRect();
+        const box = this.getBoundingClientRect();
+        scene.stage.resize({
+          width: band.width,
+          height: band.height,
+          centerX: box.left - band.left + box.width / 2,
+          centerY: box.top - band.top + box.height / 2,
+          stage: box.height,
+        });
+        this.#draw();
+      });
+      size.observe(this.#hero);
+      size.observe(this);
+      this.#observers.push(size);
 
-      this.#canvas.addEventListener(
+      onThemeChange(() => {
+        scene.stage.colors = readColors(this);
+        this.#draw();
+      }, signal);
+
+      canvas.addEventListener(
         'webglcontextlost',
         () => {
           this.#failed = true;
@@ -144,9 +218,9 @@ const { locale } = Astro.props;
     #update() {
       const allowed = !this.#reduced.matches && !this.#failed;
       const live = allowed && this.#scene !== null;
-      this.#canvas.classList.toggle('invisible', !live);
-      this.querySelector('[data-plane-still]')!.classList.toggle('invisible', live);
-      this.#toggle.hidden = !live;
+      // Until the scene is ready the stylesheet decides whether the still drawing shows.
+      if (live || !allowed) this.#showStill(!live);
+      this.#find('[data-plane-controls]').hidden = !live;
 
       if (allowed && this.#onScreen && !this.#scene && !this.#loading) void this.#start();
 
@@ -157,11 +231,28 @@ const { locale } = Astro.props;
       }
     }
 
+    #draw() {
+      const scene = this.#scene;
+      if (!scene) return;
+      const { edges } = scene.stage;
+      scene.draw(this.#flight.flightAt(this.#throwing, this.#time, this.#lean, edges), this.#time);
+    }
+
     #tick = (now: number) => {
       // Clamped so a throttled tab resumes where it stopped instead of jumping ahead.
-      this.#time += Math.min(0.05, Math.max(0, now - this.#last) / 1000);
+      const step = Math.min(0.05, Math.max(0, now - this.#last) / 1000);
       this.#last = now;
-      this.#scene?.draw(this.#time);
+      this.#time += step;
+      if (this.#throwing !== null) {
+        this.#throwing += step;
+        if (this.#throwing >= this.#flight.THROW_DURATION) this.#throwing = null;
+      }
+      const ease = 1 - Math.exp(-step * 3.5);
+      this.#lean = [
+        this.#lean[0] + (this.#pointer[0] - this.#lean[0]) * ease,
+        this.#lean[1] + (this.#pointer[1] - this.#lean[1]) * ease,
+      ];
+      this.#draw();
       this.#frame = requestAnimationFrame(this.#tick);
     };
   }

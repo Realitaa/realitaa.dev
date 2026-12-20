@@ -152,22 +152,57 @@
   }
 }
 
-/* Dashed flight lines draw in as their section scrolls by. Static wherever this is unsupported. */
-@utility flight-reveal {
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      animation: flight-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 20% cover 45%;
-    }
+/*
+ * Page transitions: the airplane flies from its place on one page to its place on the next, and a
+ * clicked title travels into its heading. Browsers without support simply load the page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }
 
-@keyframes flight-reveal {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
+[data-plane-stage] {
+  view-transition-name: paper-plane;
+}
+
+::view-transition-group(root) {
+  animation-duration: 220ms;
+}
+
+::view-transition-group(paper-plane) {
+  z-index: 1;
+  animation-duration: 750ms;
+  animation-timing-function: cubic-bezier(0.45, 0.05, 0.2, 1);
+}
+
+/* An arc on top of the straight move, so it flies instead of sliding. */
+::view-transition-image-pair(paper-plane) {
+  animation: flight-arc 750ms ease-in-out;
+}
+
+::view-transition-group(title) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+::view-transition-old(title),
+::view-transition-new(title) {
+  width: auto;
+  height: 100%;
+}
+
+/* A title without a partner on the other page leaves at once. */
+::view-transition-old(title):only-child {
+  animation-duration: 90ms;
+}
+
+[data-title] {
+  width: fit-content;
+}
+
+@keyframes flight-arc {
+  50% {
+    transform: translateY(-70px) rotate(-9deg);
   }
 }

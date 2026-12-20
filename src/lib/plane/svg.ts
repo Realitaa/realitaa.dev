@@ -4,19 +4,18 @@ import {
   LIGHT,
   type Pose,
   type Surface,
-  type TrailShape,
   VIEW_ASPECT,
   VIEW_HEIGHT,
   type Vec3,
   body,
   creaseLines,
   dot,
-  flightTrail,
   rotate,
   surfaceNormal,
   toWorld,
   wing,
 } from './geometry';
+import type { TrailPoint } from './flight';
 
 export const SVG_HEIGHT = 600;
 export const SVG_WIDTH = SVG_HEIGHT * VIEW_ASPECT;
@@ -43,7 +42,7 @@ interface Facet {
 }
 
 /** Static drawing of the airplane: far wing, body, near wing, so nearer paper hides what is behind. */
-export function drawPlane(pose: Pose, trail: TrailShape) {
+export function drawPlane(pose: Pose, trail: TrailPoint[]) {
   const strips = 5;
 
   const panel = (surface: Surface, side: number, v0: number, v1: number): Facet[] =>
@@ -88,11 +87,41 @@ export function drawPlane(pose: Pose, trail: TrailShape) {
       })),
   }));
 
-  const line = flightTrail(pose, trail);
-  return {
-    parts,
-    trail: pathFrom(line),
-    trailFrom: project(line[0]),
-    trailTo: project(line[line.length - 1]),
+  return { parts, trail: dashes(trail) };
+}
+
+const DASH = 6.5;
+
+/** Cuts a trail into separate dashes, because one SVG stroke cannot fade along a curved path. */
+function dashes(trail: TrailPoint[]) {
+  const result: { d: string; opacity: number }[] = [];
+  let points: [number, number][] = [];
+  let distance = 0;
+  const line = trail.map(({ point }) => project(point));
+  const finish = (opacity: number) => {
+    if (points.length > 1 && opacity > 0.02) {
+      result.push({
+        d: `M${[points[0], points[points.length >> 1], points[points.length - 1]].map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L')}`,
+        opacity: Number(opacity.toFixed(2)),
+      });
+    }
+    points = [];
   };
+  for (let i = 1; i < line.length; i += 1) {
+    const [from, to] = [line[i - 1], line[i]];
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    // Small steps, so a dash can start and end between two points of the trail.
+    const steps = Math.max(1, Math.ceil(length / 1.5));
+    for (let k = 0; k < steps; k += 1) {
+      const share = k / steps;
+      if ((distance + length * share) % (DASH * 2) < DASH) {
+        points.push([from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]);
+      } else {
+        finish(trail[i].opacity);
+      }
+    }
+    distance += length;
+  }
+  finish(trail[trail.length - 1].opacity);
+  return result;
 }

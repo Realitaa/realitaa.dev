@@ -22,6 +22,8 @@ export const LIGHT: Vec3 = normalize([-0.35, 0.85, 0.45]);
 
 const NOSE: Vec3 = [0, 0, 1.55];
 const TAIL_Z = -1.15;
+/** Where the flight trail leaves the airplane. */
+export const TAIL: Vec3 = [0, -0.12, TAIL_Z - 0.12];
 
 export function normalize([x, y, z]: Vec3): Vec3 {
   const length = Math.hypot(x, y, z) || 1;
@@ -60,7 +62,7 @@ const shoulder = (side: number, u: number): Vec3 => [
 export function wing(side: number, u: number, v: number): Vec3 {
   const [x, y, z] = shoulder(side, u);
   const outer = Math.max(0, v - CREASE);
-  const lift = 0.1 * v + 0.2 * outer * outer * u + 0.06 * u * u * v;
+  const lift = 0.1 * v + 0.08 * outer * outer * u + 0.06 * u * u * v;
   return [x + side * 1.02 * u * v, y + lift * u, z + 0.1 * u * v];
 }
 
@@ -102,91 +104,89 @@ export function creaseLines(): Crease[] {
   return [...lines, { points: steps.map((u) => body(1, u, 1)), weight: 1, part: 0 }];
 }
 
+export function multiply(a: Mat3, b: Mat3): Mat3 {
+  const cell = (row: number, column: number) =>
+    a[row * 3] * b[column] + a[row * 3 + 1] * b[3 + column] + a[row * 3 + 2] * b[6 + column];
+  return [
+    cell(0, 0),
+    cell(0, 1),
+    cell(0, 2),
+    cell(1, 0),
+    cell(1, 1),
+    cell(1, 2),
+    cell(2, 0),
+    cell(2, 1),
+    cell(2, 2),
+  ];
+}
+
+export function rotationZ(angle: number): Mat3 {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return [c, -s, 0, s, c, 0, 0, 0, 1];
+}
+
+export function pitchBy(angle: number): Mat3 {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return [1, 0, 0, 0, c, s, 0, -s, c];
+}
+
+export function yawBy(angle: number): Mat3 {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  return [c, 0, s, 0, 1, 0, -s, 0, c];
+}
+
 /** Yaw turns the nose to the viewer's right, pitch raises it, roll banks, tilt looks from above. */
 export function orientation(yaw: number, pitch: number, roll: number, tilt: number): Mat3 {
-  const [cy, sy] = [Math.cos(yaw), Math.sin(yaw)];
-  const [cp, sp] = [Math.cos(pitch), Math.sin(pitch)];
-  const [cr, sr] = [Math.cos(roll), Math.sin(roll)];
-  const [ct, st] = [Math.cos(tilt), Math.sin(tilt)];
-  const multiply = (a: Mat3, b: Mat3): Mat3 => {
-    const cell = (row: number, column: number) =>
-      a[row * 3] * b[column] + a[row * 3 + 1] * b[3 + column] + a[row * 3 + 2] * b[6 + column];
-    return [
-      cell(0, 0),
-      cell(0, 1),
-      cell(0, 2),
-      cell(1, 0),
-      cell(1, 1),
-      cell(1, 2),
-      cell(2, 0),
-      cell(2, 1),
-      cell(2, 2),
-    ];
-  };
-  const yawM: Mat3 = [cy, 0, sy, 0, 1, 0, -sy, 0, cy];
-  const pitchM: Mat3 = [1, 0, 0, 0, cp, sp, 0, -sp, cp];
-  const rollM: Mat3 = [cr, -sr, 0, sr, cr, 0, 0, 0, 1];
-  const tiltM: Mat3 = [1, 0, 0, 0, ct, -st, 0, st, ct];
-  return multiply(tiltM, multiply(yawM, multiply(pitchM, rollM)));
+  return multiply(pitchBy(-tilt), multiply(yawBy(yaw), multiply(pitchBy(pitch), rotationZ(roll))));
 }
+
+/**
+ * The resting view: from behind, above, and to the right of the airplane, as it flies away. Shared by the hero and the end of the folding scene.
+ */
+export const HERO_ANGLES = { yaw: 2.33, pitch: 0.22, roll: 0.1, tilt: 0.4 };
 
 /**
  * Hero flight at a given time in seconds. The sine periods share no common multiple a viewer would
  * notice, so the drift never visibly repeats. Roll leads the sideways drift, as in real flight.
+ * Lean is the pointer position from -1 to 1 on each axis; the airplane banks towards it.
  */
-export function heroPose(time: number): Pose {
+export function heroPose(time: number, [leanX, leanY]: [number, number] = [0, 0]): Pose {
   const wave = (period: number, phase = 0) => Math.sin((time / period + phase) * Math.PI * 2);
   // Eases out of the static SVG pose, so switching to the live canvas does not jump.
   const base = Math.min(1, time / 3);
   return {
     rotation: orientation(
-      1.82 + base * 0.07 * wave(11.3),
-      0.42 + base * (0.05 * wave(6.1, 0.1) + 0.025 * wave(3.7)),
-      0.5 + base * (0.1 * wave(7.9, 0.2) + 0.03 * wave(4.3)),
-      0.48,
+      HERO_ANGLES.yaw + base * 0.07 * wave(11.3) - 0.22 * leanX,
+      HERO_ANGLES.pitch + 0.16 * leanY + base * (0.05 * wave(6.1, 0.1) + 0.025 * wave(3.7)),
+      HERO_ANGLES.roll - 0.28 * leanX + base * (0.1 * wave(7.9, 0.2) + 0.03 * wave(4.3)),
+      HERO_ANGLES.tilt,
     ),
     position: [
-      0.75 + base * 0.08 * wave(7.9, 0.45),
-      0.5 + base * (0.1 * wave(5.3) + 0.035 * wave(3.1, 0.3)),
+      0.9 + 0.1 * leanX + base * 0.08 * wave(7.9, 0.45),
+      0.5 + 0.08 * leanY + base * (0.1 * wave(5.3) + 0.035 * wave(3.1, 0.3)),
       0,
     ],
   };
 }
 
-/** Seen from behind, on its way out of the page. */
+/** Banking slightly, on its way out of the page. */
 export const leavingPose: Pose = {
-  rotation: orientation(2.3, 0.4, 0.7, 0.45),
+  rotation: orientation(2.25, 0.26, 0.2, 0.4),
   position: [0.95, 0.6, 0],
 };
 
-export interface TrailShape {
-  end: Vec3;
-  loopRadius: number;
-}
-
-export const heroTrail: TrailShape = { end: [-2.75, -1.45, -0.6], loopRadius: 0.56 };
-export const leavingTrail: TrailShape = { end: [-2.6, -1.5, 0.4], loopRadius: 0 };
-
-/** The path already flown, from the tail (first point) backwards, with one loop along the way. */
-export function flightTrail(pose: Pose, shape: TrailShape, count = 140): Vec3[] {
-  const start = toWorld(pose, [0, -0.12, TAIL_Z - 0.12]);
-  const backwards = rotate(pose.rotation, [0, 0, -1]);
-  const c1 = add(start, scale(backwards, 1.3));
-  const c2: Vec3 = [shape.end[0] + 1.7, shape.end[1] + 0.1, shape.end[2]];
+/** A single sweep from the lower left into the tail, listed from the far end. */
+export function leavingTrail(count = 90): Vec3[] {
+  const tail = toWorld(leavingPose, TAIL);
+  const c1 = add(tail, rotate(leavingPose.rotation, [0, 0, -1.9]));
+  const end: Vec3 = [-3.2, -1.5, -0.6];
+  const c2 = add(end, [1.4, -0.1, 0]);
   return Array.from({ length: count }, (_, i) => {
     const s = i / (count - 1);
     const r = 1 - s;
-    const base = add(
-      add(scale(start, r * r * r), scale(c1, 3 * r * r * s)),
-      add(scale(c2, 3 * r * s * s), scale(shape.end, s * s * s)),
+    return add(
+      add(scale(end, r * r * r), scale(c2, 3 * r * r * s)),
+      add(scale(c1, 3 * r * s * s), scale(tail, s * s * s)),
     );
-    // sin/cos over one eased turn closes the loop exactly, so the path stays smooth on both sides.
-    const k = Math.min(1, Math.max(0, (s - 0.16) / 0.66));
-    const angle = k * k * k * (k * (6 * k - 15) + 10) * Math.PI * 2;
-    return add(base, [
-      -shape.loopRadius * Math.sin(angle),
-      shape.loopRadius * (1 - Math.cos(angle)),
-      0,
-    ]);
   });
 }

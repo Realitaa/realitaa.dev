@@ -25,7 +25,7 @@ const { articles, locale, headingLevel: Heading = 'h2' } = Astro.props;
       </div>
       <div class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center gap-3">
-          <Heading class="type-h3">
+          <Heading data-title={`/writing/${data.slug}`} class="type-h3">
             <a
               href={`/writing/${data.slug}`}
               class="text-primary decoration-dashed decoration-1 underline-offset-[6px] group-hover:underline after:absolute after:inset-0 active:text-primary-hover"

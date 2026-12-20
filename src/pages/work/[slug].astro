@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import ProjectVisual from '../../components/ProjectVisual.astro';
+import BackLink from '../../components/BackLink.astro';
 import SampleNotice from '../../components/SampleNotice.astro';
 import TagList from '../../components/TagList.astro';
 import { getProjects } from '../../content/queries';
@@ -21,10 +22,10 @@ const { Content } = await render(entry);
 <Layout title={data.title} description={data.summary} noindex={data.placeholder}>
   <article class="page-gutter flex flex-col gap-10 pt-6">
     <header class="flex max-w-[720px] flex-col items-start gap-5">
-      <a class="text-action" href="/work">
-        {t(locale, 'work.back')}
-      </a>
-      <h1 class="type-display">{data.title}</h1>
+      <BackLink href="/work" label={t(locale, 'work.back')} />
+      <h1 data-title={`/work/${data.slug}`} class="type-display">
+        {data.title}
+      </h1>
       <p class="type-lede">{data.summary}</p>
       <TagList tags={data.technologies} label={t(locale, 'work.technologies')} />
       {(data.repositoryUrl || data.liveUrl) && (

@@ -55,7 +55,10 @@ Only the `en` routes exist. The `/id/` routes from `PRD.md` are not built yet; t
 - Routing is file-based from `src/pages/`. Pages stay thin: they load entries through `src/content/queries.ts` (locale filter, drafts, order, integrity checks) and pass them to components.
 - `src/data/*.json` holds profile, navigation, and domains, validated in `src/data/index.ts`. A `null` contact field renders as "Not added yet", never as a dead link.
 - Entries with `placeholder: true` are samples: labelled in the UI and `noindex`. Replace them before launch.
-- `src/lib/plane/` is the paper airplane. `geometry.ts` describes it once, `svg.ts` draws it at build time, `scene.ts` renders it with WebGL in the hero. Change the shape only in `geometry.ts`.
+- `src/lib/plane/` is the paper airplane. `geometry.ts` describes it once. `svg.ts` draws it at build time, `scene.ts` renders the hero, `flight.ts` is the one curve the airplane flies (its trail is the part already flown), `folding.ts` folds a flat sheet from its crease pattern, and `gl.ts` is the WebGL layer both scenes share.
+- Every animated part has a still version in the HTML, shown for reduced motion, missing WebGL, or missing JavaScript. Keep it that way.
+- Page transitions are cross-document view transitions, set up in `Layout.astro` and `global.css`. Elements with the same `data-title` path are paired across pages.
+- The CSS minifier merges `animation-timeline: view()` into the `animation` shorthand, which browsers reject. Pass it through a custom property, as `Contact.astro` does.
 - `src/styles/global.css` holds the tokens as `light-dark()` pairs and the shared utilities (`type-*`, `button-*`, `prose`, `page-gutter`). The theme toggle only changes `<meta name="color-scheme">`.
 - Fonts are configured in `astro.config.mjs`. The build downloads them, so the first build needs network access.
 

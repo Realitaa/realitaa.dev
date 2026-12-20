@@ -24,6 +24,7 @@ const en = {
     "I'm Realitaa, a software engineer. I like to find out how things work, why someone built them that way, and whether there is a better way to do it.",
   'hero.work': 'View my work',
   'hero.contact': 'Get in touch',
+  'hero.throw': 'Throw it',
   'hero.pause': 'Pause motion',
   'hero.play': 'Play motion',
 
@@ -139,6 +140,7 @@ export const ui = {
       'Saya Realitaa, software engineer. Saya suka mencari tahu cara kerja sesuatu, mengapa dibuat seperti itu, dan apakah ada cara yang lebih baik.',
     'hero.work': 'Lihat karya saya',
     'hero.contact': 'Hubungi saya',
+    'hero.throw': 'Lempar',
     'hero.pause': 'Jeda gerakan',
     'hero.play': 'Putar gerakan',
 

@@ -1,5 +1,6 @@
 ---
-import { heroPose, heroTrail, leavingPose, leavingTrail } from '../lib/plane/geometry';
+import { flightAt } from '../lib/plane/flight';
+import { leavingPose, leavingTrail } from '../lib/plane/geometry';
 import { SVG_HEIGHT, SVG_WIDTH, drawPlane } from '../lib/plane/svg';
 
 interface Props {
@@ -8,9 +9,14 @@ interface Props {
 }
 
 const { pose, class: className } = Astro.props;
+const resting = flightAt(null, 0);
 const drawing =
-  pose === 'hero' ? drawPlane(heroPose(0), heroTrail) : drawPlane(leavingPose, leavingTrail);
-const fadeId = `trail-fade-${pose}`;
+  pose === 'hero'
+    ? drawPlane(resting, resting.trail)
+    : drawPlane(
+        leavingPose,
+        leavingTrail().map((point, i, all) => ({ point, opacity: (0.75 * i) / all.length })),
+      );
 ---
 
 <svg
@@ -21,26 +27,11 @@ const fadeId = `trail-fade-${pose}`;
   aria-hidden="true"
   focusable="false"
 >
-  <defs>
-    <linearGradient
-      id={fadeId}
-      gradientUnits="userSpaceOnUse"
-      x1={drawing.trailFrom[0]}
-      y1={drawing.trailFrom[1]}
-      x2={drawing.trailTo[0]}
-      y2={drawing.trailTo[1]}
-    >
-      <stop offset="0" stop-color="currentColor" stop-opacity="0.75"></stop>
-      <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
-    </linearGradient>
-  </defs>
-  <path
-    d={drawing.trail}
-    fill="none"
-    stroke={`url(#${fadeId})`}
-    stroke-width="1.8"
-    stroke-dasharray="6.5 6.5"
-  ></path>
+  <g fill="none" stroke="currentColor" stroke-width="1.8">
+    {drawing.trail.map(({ d, opacity }) => (
+      <path d={d} stroke-opacity={opacity} />
+    ))}
+  </g>
   {drawing.parts.map(({ facets, creases }) => (
     <g>
       {facets.map(({ d, light }) => {

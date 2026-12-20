@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import BackLink from '../../components/BackLink.astro';
 import SampleNotice from '../../components/SampleNotice.astro';
 import { getArticles } from '../../content/queries';
 import { readingMinutes } from '../../content/reading-time';
@@ -21,10 +22,11 @@ const contents = headings.filter(({ depth }) => depth === 2);
 <Layout title={data.title} description={data.summary} noindex={data.placeholder}>
   <article class="page-gutter grid gap-x-16 pt-6 lg:grid-cols-[minmax(0,720px)_1fr]">
     <header class="flex flex-col items-start gap-5">
-      <a class="text-action" href="/writing">
-        {t(locale, 'writing.back')}
-      </a>
-      <h1 class="font-serif text-[clamp(2.25rem,1.7rem+2.4vw,3rem)] leading-[1.14] font-medium tracking-[-0.01em]">
+      <BackLink href="/writing" label={t(locale, 'writing.back')} />
+      <h1
+        data-title={`/writing/${data.slug}`}
+        class="font-serif text-[clamp(2.25rem,1.7rem+2.4vw,3rem)] leading-[1.14] font-medium tracking-[-0.01em]"
+      >
         {data.title}
       </h1>
       <p class="type-lede">{data.summary}</p>

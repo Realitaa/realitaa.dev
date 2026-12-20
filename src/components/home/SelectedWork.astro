@@ -25,89 +25,127 @@ const { projects, locale } = Astro.props;
   {projects.length === 0 ? (
     <p class="text-muted">{t(locale, 'work.empty')}</p>
   ) : (
-    <ol class="flex flex-col">
-      {projects.map(({ data }, index) => (
-        <li class="grid md:grid-cols-[72px_1fr]">
-          {/* One flight path runs down the list; every project is a fold mark on it. */}
-          <div class="relative hidden text-primary md:block" aria-hidden="true">
-            <svg
-              viewBox="0 0 48 100"
-              preserveAspectRatio="none"
-              class="absolute inset-y-0 left-0 h-full w-12 flight-reveal"
-            >
-              <path
-                d={
-                  index % 2 === 0
-                    ? 'M24 0C24 22 4 28 4 50S24 78 24 100'
-                    : 'M24 0C24 22 44 28 44 50S24 78 24 100'
-                }
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-dasharray="6 6"
-                stroke-opacity="0.6"
-                vector-effect="non-scaling-stroke"
-              />
-            </svg>
-            <svg viewBox="0 0 24 24" class="absolute top-0 left-3 size-6 bg-background">
-              <path
-                d="M12 22L3 4l9 4z"
-                fill="var(--color-paper-lit)"
-                stroke="currentColor"
-                stroke-linejoin="round"
-              />
-              <path
-                d="M12 22L21 4l-9 4z"
-                fill="var(--color-paper-shade)"
-                stroke="currentColor"
-                stroke-linejoin="round"
-              />
-            </svg>
-          </div>
-
-          <article
-            class:list={[
-              'grid items-start gap-6 pb-16 md:grid-cols-[3fr_2fr] lg:gap-12 lg:pb-24',
-              index === 0 ? 'lg:grid-cols-[5fr_6fr]' : 'lg:grid-cols-[7fr_4fr]',
-            ]}
-          >
-            <div class="flex flex-col items-start gap-5">
-              <div class="flex flex-col gap-2">
-                <p class="type-meta">{data.category}</p>
-                <div class="flex flex-wrap items-center gap-3">
-                  <h3 class:list={[index === 0 ? 'type-h2' : 'type-h3']}>
-                    <a
-                      href={`/work/${data.slug}`}
-                      class="inline-flex min-h-11 items-center text-primary underline decoration-1 underline-offset-[6px] hover:decoration-2 active:text-primary-hover"
-                    >
-                      {data.title}
-                    </a>
-                  </h3>
-                  {data.placeholder && <SampleTag locale={locale} />}
-                </div>
-                <p class="max-w-[560px] text-[1.0625rem] leading-[1.6]">{data.summary}</p>
-              </div>
-              <dl class="flex max-w-[560px] flex-col gap-3">
-                {data.problem && (
-                  <div>
-                    <dt class="font-semibold">{t(locale, 'work.problem')}</dt>
-                    <dd class="text-muted">{data.problem}</dd>
-                  </div>
-                )}
-                {data.contribution && (
-                  <div>
-                    <dt class="font-semibold">{t(locale, 'work.contribution')}</dt>
-                    <dd class="text-muted">{data.contribution}</dd>
-                  </div>
-                )}
-              </dl>
-              <TagList tags={data.technologies} label={t(locale, 'work.technologies')} />
+    <flight-path class="relative block">
+      <ol class="flex flex-col">
+        {projects.map(({ data }, index) => (
+          <li class="grid md:grid-cols-[72px_1fr]">
+            {/* Static route; flight-path replaces it with one live line through every marker. */}
+            <div class="relative hidden text-primary md:block" aria-hidden="true">
+              <svg
+                data-route-still
+                viewBox="0 0 48 100"
+                preserveAspectRatio="none"
+                class="absolute inset-y-0 left-0 h-full w-12"
+              >
+                <path
+                  d={
+                    index % 2 === 0
+                      ? 'M24 0C24 22 4 28 4 50S24 78 24 100'
+                      : 'M24 0C24 22 44 28 44 50S24 78 24 100'
+                  }
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-dasharray="6 6"
+                  stroke-opacity="0.6"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+              <svg
+                data-waypoint
+                viewBox="0 0 24 24"
+                class="absolute top-0 left-3 size-6 bg-background"
+              >
+                <path d="M12 3L21 12L12 21L3 12Z" stroke="currentColor" stroke-width="1.5" />
+                <path d="M3 12H21" stroke="currentColor" stroke-dasharray="2.5 2" />
+              </svg>
             </div>
-            <ProjectVisual project={projects[index]} locale={locale} />
-          </article>
-        </li>
-      ))}
-    </ol>
+
+            <article
+              class:list={[
+                'group grid items-start gap-6 pb-16 md:grid-cols-[3fr_2fr] lg:gap-12 lg:pb-24',
+                index === 0 ? 'lg:grid-cols-[5fr_6fr]' : 'lg:grid-cols-[7fr_4fr]',
+              ]}
+            >
+              <div class="flex flex-col items-start gap-5">
+                <div class="flex flex-col gap-2">
+                  <p class="type-meta">{data.category}</p>
+                  <div class="flex flex-wrap items-center gap-3">
+                    <h3
+                      data-title={`/work/${data.slug}`}
+                      class:list={[index === 0 ? 'type-h2' : 'type-h3']}
+                    >
+                      <a
+                        href={`/work/${data.slug}`}
+                        class="inline-flex min-h-11 items-center text-primary underline decoration-1 underline-offset-[6px] hover:decoration-2 active:text-primary-hover"
+                      >
+                        {data.title}
+                      </a>
+                    </h3>
+                    {data.placeholder && <SampleTag locale={locale} />}
+                  </div>
+                  <p class="max-w-[560px] text-[1.0625rem] leading-[1.6]">{data.summary}</p>
+                </div>
+                <dl class="flex max-w-[560px] flex-col gap-3">
+                  {data.problem && (
+                    <div>
+                      <dt class="font-semibold">{t(locale, 'work.problem')}</dt>
+                      <dd class="text-muted">{data.problem}</dd>
+                    </div>
+                  )}
+                  {data.contribution && (
+                    <div>
+                      <dt class="font-semibold">{t(locale, 'work.contribution')}</dt>
+                      <dd class="text-muted">{data.contribution}</dd>
+                    </div>
+                  )}
+                </dl>
+                <TagList tags={data.technologies} label={t(locale, 'work.technologies')} />
+              </div>
+              <div class="transition-transform duration-200 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-1">
+                <ProjectVisual project={projects[index]} locale={locale} />
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
+      <svg
+        data-route
+        hidden
+        class="pointer-events-none absolute inset-0 size-full overflow-visible text-primary"
+        aria-hidden="true"
+      >
+        <path
+          data-route-line
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-dasharray="6 6"
+          stroke-opacity="0.25"
+        />
+        <path
+          data-route-flown
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-dasharray="6 6"
+        />
+        <g data-route-plane>
+          <path
+            d="M15 0L-12 -10L-7 0Z"
+            fill="var(--color-paper-lit)"
+            stroke="currentColor"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M15 0L-12 10L-7 0Z"
+            fill="var(--color-paper-shade)"
+            stroke="currentColor"
+            stroke-linejoin="round"
+          />
+        </g>
+      </svg>
+    </flight-path>
   )}
 
   <p class="-mt-8 md:pl-[72px]">
@@ -116,3 +154,125 @@ const { projects, locale } = Astro.props;
     </a>
   </p>
 </section>
+
+<style>
+  [data-waypoint] path:first-child {
+    fill: var(--color-paper-lit);
+    transition: fill 200ms ease-out;
+  }
+
+  flight-path[data-live] {
+    & [data-route-still] {
+      display: none;
+    }
+
+    & [data-waypoint][data-passed] path:first-child {
+      fill: var(--color-primary);
+    }
+  }
+
+  [data-route][hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  /**
+   * A small airplane that follows the reader down the project list. The line is built from the real
+   * marker positions, so it fits any number of projects and any text length.
+   */
+  class FlightPath extends HTMLElement {
+    #cleanup = new AbortController();
+    #size: ResizeObserver | null = null;
+    #frame = 0;
+    #waypoints: { element: Element; y: number }[] = [];
+    #top = 0;
+    #bottom = 0;
+
+    connectedCallback() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      this.#size = new ResizeObserver(() => this.#measure());
+      this.#size.observe(this);
+      addEventListener('scroll', () => this.#schedule(), {
+        passive: true,
+        signal: this.#cleanup.signal,
+      });
+    }
+
+    disconnectedCallback() {
+      this.#cleanup.abort();
+      this.#size?.disconnect();
+      cancelAnimationFrame(this.#frame);
+    }
+
+    #part<T extends Element>(name: string): T {
+      return this.querySelector<T>(`[data-route${name}]`)!;
+    }
+
+    #measure() {
+      const box = this.getBoundingClientRect();
+      const markers = [...this.querySelectorAll('[data-waypoint]')].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          element,
+          x: rect.left - box.left + rect.width / 2,
+          y: rect.top - box.top + 12,
+          rect,
+        };
+      });
+      // Phones hide the markers, so there is no route to draw.
+      const live = markers.length > 0 && markers[0].rect.width > 0;
+      this.toggleAttribute('data-live', live);
+      this.#part<SVGSVGElement>('').toggleAttribute('hidden', !live);
+      this.#waypoints = markers;
+      if (!live) return;
+
+      const stops = [...markers.map(({ x, y }) => ({ x, y })), { x: markers[0].x, y: box.height }];
+      let d = `M${stops[0].x} ${stops[0].y}`;
+      for (let i = 1; i < stops.length; i += 1) {
+        const [from, to] = [stops[i - 1], stops[i]];
+        const height = to.y - from.y;
+        const bend = from.x + (i % 2 === 1 ? -22 : 22);
+        d += `C${from.x} ${from.y + height * 0.2} ${bend} ${from.y + height * 0.25} ${bend} ${from.y + height * 0.5}`;
+        d += `S${to.x} ${to.y - height * 0.2} ${to.x} ${to.y}`;
+      }
+      this.#top = stops[0].y;
+      this.#bottom = box.height;
+      for (const name of ['-line', '-flown']) this.#part<SVGPathElement>(name).setAttribute('d', d);
+      this.#draw();
+    }
+
+    #schedule() {
+      if (!this.hasAttribute('data-live')) return;
+      cancelAnimationFrame(this.#frame);
+      this.#frame = requestAnimationFrame(() => this.#draw());
+    }
+
+    #draw() {
+      const box = this.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) return;
+      const target = Math.min(this.#bottom, Math.max(this.#top, innerHeight * 0.5 - box.top));
+      const line = this.#part<SVGPathElement>('-line');
+
+      // The line only ever goes down, so a binary search finds the point at this height.
+      let [low, high] = [0, line.getTotalLength()];
+      for (let i = 0; i < 14; i += 1) {
+        const middle = (low + high) / 2;
+        if (line.getPointAtLength(middle).y < target) low = middle;
+        else high = middle;
+      }
+      const at = line.getPointAtLength(low);
+      const next = line.getPointAtLength(low + 2);
+      const before = line.getPointAtLength(Math.max(0, low - 2));
+      const angle = (Math.atan2(next.y - before.y, next.x - before.x) * 180) / Math.PI;
+      this.#part('-plane').setAttribute('transform', `translate(${at.x} ${at.y}) rotate(${angle})`);
+      this.#part<SVGPathElement>('-flown').style.clipPath =
+        `inset(-2px -40px calc(100% - ${at.y - this.#top}px) -40px)`;
+      for (const { element, y } of this.#waypoints) {
+        element.toggleAttribute('data-passed', y <= at.y + 1);
+      }
+    }
+  }
+
+  customElements.define('flight-path', FlightPath);
+</script>

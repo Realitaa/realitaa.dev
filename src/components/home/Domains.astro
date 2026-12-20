@@ -24,6 +24,7 @@ const headings = domains.map((_, index) => ((index + 0.5) / domains.length) * 10
     </div>
     {/* One starting point, several headings. */}
     <svg
+      data-headings
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
       class="hidden size-full text-primary lg:block"
@@ -43,7 +44,7 @@ const headings = domains.map((_, index) => ((index + 0.5) / domains.length) * 10
     </svg>
     <ul class="grid auto-rows-fr">
       {domains.map(({ name, summary }) => (
-        <li class="flex items-center gap-4 py-5">
+        <li data-domain class="flex items-center gap-4 py-5">
           <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-primary" aria-hidden="true">
             <path
               d="M23 12L3 3l4 9z"
@@ -67,3 +68,54 @@ const headings = domains.map((_, index) => ((index + 0.5) / domains.length) * 10
     </ul>
   </div>
 </section>
+
+<style>
+  [data-domain] svg {
+    transition: transform 200ms ease-out;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The headings fan out as the section arrives. */
+    [data-headings] {
+      animation: fan-out linear both;
+      /* Through a variable, or the minifier folds it into the shorthand, which browsers reject. */
+      --scroll: view();
+      animation-timeline: var(--scroll);
+      animation-range: entry 40% cover 45%;
+    }
+
+    [data-domain]:hover svg {
+      transform: translateX(6px);
+    }
+
+    /* Pointing at a domain sends the dashes flowing towards it. */
+    section:has([data-domain]:nth-child(1):hover) [data-heading]:nth-child(1),
+    section:has([data-domain]:nth-child(2):hover) [data-heading]:nth-child(2),
+    section:has([data-domain]:nth-child(3):hover) [data-heading]:nth-child(3),
+    section:has([data-domain]:nth-child(4):hover) [data-heading]:nth-child(4) {
+      stroke-opacity: 1;
+      animation: flow 600ms linear infinite;
+    }
+  }
+
+  @supports not (animation-timeline: view()) {
+    [data-headings] {
+      animation: none;
+    }
+  }
+
+  @keyframes fan-out {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -12;
+    }
+  }
+</style>

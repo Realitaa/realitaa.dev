@@ -204,25 +204,26 @@ components:
 
 Modern editorial engineering: part personal site, part technical publication, part clean documentation. Content leads, type carries hierarchy, decoration stays rare.
 
-> Reading this as: developer portfolio for hiring managers and engineers, warm editorial style, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+> Reading this as: developer portfolio for hiring managers and engineers, warm editorial style, dial ENERGY 2 / RHYTHM 2 / MOTION 3.
 
 - **ENERGY 2:** cream page and large type give character without competing with the work.
 - **RHYTHM 2:** one grid, section compositions change with the content.
-- **MOTION 2:** one living element, the hero airplane, plus flight lines that draw in on scroll. Everything else only answers hover and focus.
+- **MOTION 3:** the airplane is choreographed through the whole site. Text, buttons, and content blocks stay still, so motion always means the airplane.
 
-**Identity motif: the paper plane.** One folded plane with a looping trail, in the primary color. Brown ink on paper by day, sky blue at dusk. It stands for the owner: curious, exploring, refined fold by fold. Let the airplane tell the story, and let the engineering speak for itself.
+**Identity motif: the paper plane.** One folded plane with a sweeping trail, in the primary color. Brown ink on paper by day, sky blue at dusk. It stands for the owner: curious, exploring, refined fold by fold. Let the airplane tell the story, and let the engineering speak for itself.
 
 The motif changes form with the content. Do not repeat the same plane in every section.
 
-| Area                | Form                                                   |
-| ------------------- | ------------------------------------------------------ |
-| Hero                | 3D plane in flight with a dashed, looping trail        |
-| Selected work       | One dashed path down the list, a fold mark per project |
-| Engineering domains | Dashed headings fanning out from one starting point    |
-| Engineering notes   | Folding steps in origami notation                      |
-| Writing             | Dashed underline on hover                              |
-| Credentials         | Rules with a folded corner                             |
-| Contact, 404        | The plane leaving the page                             |
+| Area                | Form                                                      |
+| ------------------- | --------------------------------------------------------- |
+| Hero                | 3D plane in flight with a dashed, sweeping trail          |
+| Selected work       | A small plane following one dashed path past each project |
+| Engineering domains | Dashed headings fanning out from one starting point       |
+| Engineering notes   | A sheet that folds into the plane as the reader scrolls   |
+| Writing             | Dashed underline on hover                                 |
+| Credentials         | Rules with a folded corner                                |
+| Contact, 404        | The plane leaving the page                                |
+| Between pages       | The plane flies to its place on the next page             |
 
 Avoid SaaS dashboard, AI landing page, and stock illustration looks.
 
@@ -304,11 +305,14 @@ No pill shapes.
 
 - `quick` (120ms): color, underline, border on hover and press.
 - `standard` (200ms): small image transitions, mobile menu.
-- CSS transitions only, except the hero plane (WebGL) and `flight-reveal` (CSS scroll-driven, static where unsupported).
+- Beyond CSS transitions, only the airplane moves:
+  - Hero: it flies in once, drifts, leans towards the mouse, and can be thrown with a button.
+  - Project route and folding sheet: driven by scroll position, never by time. Scrolling itself is never altered.
+  - Domain headings and the departure in Contact: CSS scroll-driven, static where unsupported.
+  - Page transitions: the plane between `[data-plane-stage]` elements, and a clicked title into its heading. Plain navigation where unsupported.
 - Hero plane: calm drift with no visible repeat. It runs only while on screen in a visible tab, and has a visible pause button.
 - No scroll hijacking, parallax, custom cursors, loading screens, or other loops.
 - Under `prefers-reduced-motion: reduce`, remove movement; keep instant state changes. The hero then shows the static SVG of the same plane, as it does without WebGL or JavaScript.
-- Later phase: a plane that flies from a control on one page to `[data-plane-stage]` on the next. Progressive enhancement only; it must never delay navigation.
 
 ## Voice & Content Strategy
 
@@ -335,7 +339,7 @@ Every interactive component has hover, active, and focus states in both themes; 
 - **Metadata, TagList:** metadata in `muted`. Tags are neutral chips, never `primary`.
 - **Category filter:** text buttons with `aria-pressed`; selected gets weight and underline. Empty result names the category and offers clearing.
 - **TableOfContents:** sidebar on wide screens, collapsible block above the article on small ones.
-- **Paper plane:** once per page (404), twice on the homepage where it opens and closes the story. Decorative, `aria-hidden`. Shape, pose, and trail live in `src/lib/plane/geometry.ts`; the SVG and the WebGL scene both read from it.
+- **Paper plane:** one per page, resting in the header area. The homepage tells the whole story, from launch to departure. Exactly one `[data-plane-stage]` per page. Seen from behind, above, and to the right, flying away. Decorative, `aria-hidden`. Shape, pose, and trail live in `src/lib/plane/geometry.ts`; the SVG and the WebGL scene both read from it.
 
 Create a component only when it carries a responsibility.
 

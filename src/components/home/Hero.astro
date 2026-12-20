@@ -10,8 +10,14 @@ interface Props {
 const { locale } = Astro.props;
 ---
 
-<section aria-labelledby="hero-title" class="relative page-gutter overflow-x-clip">
-  <div class="grid items-center pb-16 sm:pb-20 lg:min-h-[min(680px,calc(100dvh-60px))] lg:grid-cols-12 lg:py-12">
+{/* The canvas covers the whole band, so a thrown airplane can cross behind the text and leave. */}
+<section aria-labelledby="hero-title" data-hero class="relative overflow-clip">
+  <canvas
+    data-plane-canvas
+    aria-hidden="true"
+    class="pointer-events-none invisible absolute inset-0 size-full"
+  ></canvas>
+  <div class="page-gutter grid items-center pb-16 sm:pb-20 lg:min-h-[min(680px,calc(100dvh-60px))] lg:grid-cols-12 lg:py-12">
     <div class="relative z-10 flex flex-col gap-6 lg:col-span-6">
       <h1 id="hero-title" class="type-display">
         {t(locale, 'hero.title')}

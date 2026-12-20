@@ -42,6 +42,38 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
         // Storage is blocked: follow the system theme.
       }
     </script>
+    <script is:inline>
+      // Page transitions. This has to be registered before the first frame, so it cannot be a module.
+      // A list entry and the heading of its page share a data-title path; only that pair is named,
+      // so titles nobody clicked stay where they are.
+      const nameTitle = (...urls) => {
+        for (const url of urls) {
+          const path = new URL(url, location.href).pathname.replace(/\/$/, '');
+          const title = path && document.querySelector(`[data-title="${CSS.escape(path)}"]`);
+          if (!title) continue;
+          title.style.viewTransitionName = 'title';
+          return title;
+        }
+      };
+      addEventListener('pageswap', (event) => {
+        if (event.viewTransition && event.activation) {
+          nameTitle(event.activation.entry.url, location.href);
+        }
+      });
+      addEventListener('pagereveal', async (event) => {
+        // Also runs when the back button restores a page, so clear what the last visit left behind.
+        for (const title of document.querySelectorAll('[data-title]')) {
+          title.style.viewTransitionName = '';
+        }
+        const root = document.documentElement;
+        root.toggleAttribute('data-transitioned', Boolean(event.viewTransition));
+        const from = window.navigation?.activation?.from?.url;
+        if (!event.viewTransition || !from) return;
+        const title = nameTitle(location.href, from);
+        await event.viewTransition.finished.catch(() => {});
+        if (title) title.style.viewTransitionName = '';
+      });
+    </script>
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}

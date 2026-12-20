@@ -13,7 +13,7 @@ const { locale } = Astro.props;
 
 <section id="contact" aria-labelledby="contact-title" class="overflow-clip border-t border-border">
   <div class="page-gutter grid items-center gap-8 py-16 lg:grid-cols-12 lg:py-24">
-    <div class="flex flex-col gap-6 lg:col-span-6">
+    <div class="relative z-10 flex flex-col gap-6 lg:col-span-6">
       <h2 id="contact-title" class="type-display">
         {t(locale, 'contact.title')}
       </h2>
@@ -22,7 +22,30 @@ const { locale } = Astro.props;
     </div>
     {/* The airplane is already past the page edge: the flight goes on. */}
     <div class="mr-[-26vw] ml-[20vw] lg:col-span-6 lg:mr-[-22vw] lg:ml-0">
-      <PaperPlane pose="leaving" />
+      <div data-departure>
+        <PaperPlane pose="leaving" />
+      </div>
     </div>
   </div>
 </section>
+
+<style>
+  /* Scrolling to the end sends the airplane across the section and over the edge. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      [data-departure] {
+        animation: depart ease-out both;
+        /* Through a variable, or the minifier folds it into the shorthand, which browsers reject. */
+        --scroll: view();
+        animation-timeline: var(--scroll);
+        animation-range: entry 15% entry 100%;
+      }
+    }
+  }
+
+  @keyframes depart {
+    from {
+      transform: translate(-95%, 6%) scale(0.4) rotate(16deg);
+    }
+  }
+</style>
