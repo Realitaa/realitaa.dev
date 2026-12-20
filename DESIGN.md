@@ -310,7 +310,7 @@ No pill shapes.
   - Project route and folding sheet: driven by scroll position, never by time. Scrolling itself is never altered.
   - Domain headings and the departure in Contact: CSS scroll-driven, static where unsupported.
   - Page transitions: the plane between `[data-plane-stage]` elements, and a clicked title into its heading. Plain navigation where unsupported.
-- Hero plane: calm drift with no visible repeat. It runs only while on screen in a visible tab, and has a visible pause button.
+- Hero plane: calm drift with no visible repeat. It runs only while on screen in a visible tab, and stays a still drawing under reduced motion.
 - No scroll hijacking, parallax, custom cursors, loading screens, or other loops.
 - Under `prefers-reduced-motion: reduce`, remove movement; keep instant state changes. The hero then shows the static SVG of the same plane, as it does without WebGL or JavaScript.
 

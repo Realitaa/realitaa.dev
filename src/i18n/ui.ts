@@ -25,8 +25,6 @@ const en = {
   'hero.work': 'View my work',
   'hero.contact': 'Get in touch',
   'hero.throw': 'Throw it',
-  'hero.pause': 'Pause motion',
-  'hero.play': 'Play motion',
 
   'home.work.title': "Things I've built",
   'home.work.lede': 'Each one started as a question and had to land somewhere.',
@@ -141,8 +139,6 @@ export const ui = {
     'hero.work': 'Lihat karya saya',
     'hero.contact': 'Hubungi saya',
     'hero.throw': 'Lempar',
-    'hero.pause': 'Jeda gerakan',
-    'hero.play': 'Putar gerakan',
 
     'home.work.title': 'Yang sudah saya bangun',
     'home.work.lede': 'Semuanya berawal dari pertanyaan dan harus mendarat di suatu tempat.',

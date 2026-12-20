@@ -27,15 +27,6 @@ const control =
     >
       {t(locale, 'hero.throw')}
     </button>
-    <button
-      type="button"
-      data-plane-toggle
-      data-label-pause={t(locale, 'hero.pause')}
-      data-label-play={t(locale, 'hero.play')}
-      class:list={[control, 'text-muted hover:text-text active:text-primary']}
-    >
-      {t(locale, 'hero.pause')}
-    </button>
   </div>
 </hero-plane>
 
@@ -84,7 +75,6 @@ const control =
     #pointer: [number, number] = [0, 0];
     #lean: [number, number] = [0, 0];
     #onScreen = false;
-    #paused = false;
     #loading = false;
     #failed = false;
     #reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -108,16 +98,11 @@ const control =
       document.addEventListener('visibilitychange', () => this.#update(), { signal });
       this.#reduced.addEventListener('change', () => this.#update(), { signal });
 
-      this.#find('[data-plane-toggle]').addEventListener(
-        'click',
-        () => this.#setPaused(!this.#paused),
-        { signal },
-      );
       this.#find('[data-plane-throw]').addEventListener(
         'click',
         () => {
           this.#throwing ??= 0;
-          this.#setPaused(false);
+          this.#update();
         },
         { signal },
       );
@@ -145,14 +130,6 @@ const control =
       this.#cleanup.abort();
       for (const observer of this.#observers) observer.disconnect();
       cancelAnimationFrame(this.#frame);
-    }
-
-    #setPaused(paused: boolean) {
-      this.#paused = paused;
-      const toggle = this.#find('[data-plane-toggle]');
-      const { labelPlay, labelPause } = toggle.dataset;
-      toggle.textContent = (paused ? labelPlay : labelPause) ?? '';
-      this.#update();
     }
 
     #showStill(still: boolean) {
@@ -225,7 +202,7 @@ const control =
       if (allowed && this.#onScreen && !this.#scene && !this.#loading) void this.#start();
 
       cancelAnimationFrame(this.#frame);
-      if (live && this.#onScreen && !this.#paused && !document.hidden) {
+      if (live && this.#onScreen && !document.hidden) {
         this.#last = performance.now();
         this.#frame = requestAnimationFrame(this.#tick);
       }
