@@ -11,7 +11,7 @@ Static, file-driven portfolio for a developer's work. Astro, SSG only, English (
 ## Non-Goals
 
 - Auth, database, backend API, CMS, SSR, server-side features.
-- Animation-heavy UI, AI-themed decoration, fabricated metrics or credentials.
+- Animation beyond the paper plane motif in DESIGN.md, AI-themed decoration, fabricated metrics or credentials.
 
 ## Technical Constraints
 
@@ -24,13 +24,13 @@ Static, file-driven portfolio for a developer's work. Astro, SSG only, English (
 
 ## Routes
 
-| `en`                          | `id`                                |
-| ----------------------------- | ----------------------------------- |
-| `/`                           | `/id/`                              |
-| `/work`, `/work/[slug]`       | `/id/work`, `/id/work/[slug]`       |
-| `/credentials`                | `/id/credentials`                   |
-| `/writing`, `/writing/[slug]` | `/id/writing`, `/id/writing/[slug]` |
-| `/about`                      | `/id/about`                         |
+| `en`                                  | `id`                                        |
+| ------------------------------------- | ------------------------------------------- |
+| `/`                                   | `/id/`                                      |
+| `/work`, `/work/[slug]`               | `/id/work`, `/id/work/[slug]`               |
+| `/credentials`, `/credentials/[slug]` | `/id/credentials`, `/id/credentials/[slug]` |
+| `/writing`, `/writing/[slug]`         | `/id/writing`, `/id/writing/[slug]`         |
+| `/about`                              | `/id/about`                                 |
 
 - Slugs are per locale. Link them through a shared `translationKey`, never by matching slugs.
 - Language switcher goes to the equivalent page if it exists, otherwise to that locale's archive or homepage. Never produce a broken link.
@@ -52,7 +52,7 @@ Each localized entry has a shared `translationKey` and its own `locale` and `slu
 Layout:
 
 ```text
-src/content/{projects,writing,credentials}/{en,id}/
+src/content/{projects,writing,credentials,notes}/{en,id}/
 src/data/
 src/i18n/{ui.ts,utils.ts}
 src/content.config.ts
@@ -60,9 +60,11 @@ src/content.config.ts
 
 Minimum fields:
 
-- **Project:** `title`, `slug`, `translationKey`, `locale`, `summary`, `category`, `technologies[]`, `featured`, `draft`. Optional: `description`, `role`, `status`, dates, `repositoryUrl`, `liveUrl`, `coverImage`, `order`.
+- **Project:** `title`, `slug`, `translationKey`, `locale`, `summary`, `category`, `technologies[]`, `featured`, `draft`. Optional: `problem`, `contribution`, `description`, `role`, `status`, dates, `repositoryUrl`, `liveUrl`, `coverImage`, `order`.
 - **Article:** `title`, `slug`, `translationKey`, `locale`, `summary`, `category`, `tags[]`, `pubDate`, `featured`, `draft`. Optional: `updatedDate`, `coverImage`, `author`.
-- **Credential:** `title`, `translationKey`, `locale`, `issuer`, `type` (`education` | `certification` | `achievement`). Optional: `issueDate`, `credentialId`, `verificationUrl`, `image`, `description`, `order`.
+- **Credential:** `title`, `slug`, `translationKey`, `locale`, `issuer`, `type` (`education` | `certification` | `achievement`). Optional: `issueDate`, `credentialId`, `verificationUrl`, `image`, `description`, `order`.
+- **Note:** `title`, `translationKey`, `locale`, `draft`. Optional: `order`. Short engineering notes shown in full on the homepage, without a route.
+- **`placeholder`** (all collections, default `false`): marks sample content. It shows a visible "Sample" label, and its pages are `noindex`.
 - **Profile** (JSON): `name`, `headline`, `summary`, `socialLinks[]`. Optional: `location`, `email`, `resumeUrl`, `avatar`.
 
 Build-time integrity:

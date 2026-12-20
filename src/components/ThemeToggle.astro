@@ -1,0 +1,86 @@
+---
+import type { Locale } from '../i18n/config';
+import { t } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+{/* Both labels ship in the markup; CSS shows the one that applies, so it is right before JS runs. */}
+<button
+  type="button"
+  data-theme-toggle
+  class="inline-flex size-11 items-center justify-center rounded-md hover:bg-surface active:bg-surface-strong"
+>
+  <span data-when="light">
+    <span class="sr-only">{t(locale, 'theme.toDark')}</span>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1Z" fill="currentColor"></path>
+    </svg>
+  </span>
+  <span data-when="dark">
+    <span class="sr-only">{t(locale, 'theme.toLight')}</span>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <circle cx="12" cy="12" r="4.5" fill="currentColor"></circle>
+      <path
+        d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"
+        stroke="currentColor"
+        stroke-width="2"
+      ></path>
+    </svg>
+  </span>
+</button>
+
+<style>
+  [data-when='dark'] {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not(:has(> head > meta[name='color-scheme'][content='light']))) {
+      & [data-when='dark'] {
+        display: block;
+      }
+      & [data-when='light'] {
+        display: none;
+      }
+    }
+  }
+
+  :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) {
+    & [data-when='dark'] {
+      display: block;
+    }
+    & [data-when='light'] {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const KEY = 'color-scheme';
+  const SYSTEM = 'light dark';
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!;
+  const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+    const system = prefersDark.matches ? 'dark' : 'light';
+    const current = meta.content === SYSTEM ? system : meta.content;
+    const next = current === 'dark' ? 'light' : 'dark';
+    // Returning to the system theme clears the override, so the site follows the system again.
+    meta.content = next === system ? SYSTEM : next;
+    try {
+      if (next === system) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, next);
+    } catch {
+      // Storage is blocked: the choice lasts for this page only.
+    }
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === KEY) meta.content = event.newValue ?? SYSTEM;
+  });
+</script>

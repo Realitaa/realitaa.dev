@@ -1,123 +1,69 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import { assertLocalizedEntries } from '../content/integrity';
-import { defaultLocale, locales } from '../i18n/config';
+import ArticleList from '../components/ArticleList.astro';
+import CredentialList from '../components/CredentialList.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Contact from '../components/home/Contact.astro';
+import Domains from '../components/home/Domains.astro';
+import Hero from '../components/home/Hero.astro';
+import Notes from '../components/home/Notes.astro';
+import SelectedWork from '../components/home/SelectedWork.astro';
+import { getArticles, getCredentials, getNotes, getProjects } from '../content/queries';
+import { defaultLocale as locale } from '../i18n/config';
 import { t } from '../i18n/utils';
+import Layout from '../layouts/Layout.astro';
 
-const projects = await getCollection('projects');
-const writing = await getCollection('writing');
-const credentials = await getCollection('credentials');
+const PREVIEW_COUNT = 4;
 
-assertLocalizedEntries('projects', projects);
-assertLocalizedEntries('writing', writing);
-assertLocalizedEntries('credentials', credentials);
-
-const isPublished = (entry: { data: { locale: string; draft: boolean } }) =>
-  entry.data.locale === defaultLocale && !entry.data.draft;
-
-const collections = [
-  { key: 'index.collection.projects' as const, entries: projects },
-  { key: 'index.collection.writing' as const, entries: writing },
-  { key: 'index.collection.credentials' as const, entries: credentials },
-].map(({ key, entries }) => ({
-  key,
-  total: entries.length,
-  published: entries.filter(isPublished).length,
-  drafts: entries.filter((entry) => entry.data.draft).length,
-}));
-
-const publishedLinks = [
-  ...projects
-    .filter(isPublished)
-    .map((entry) => ({ href: `/work/${entry.data.slug}`, title: entry.data.title })),
-  ...writing
-    .filter(isPublished)
-    .map((entry) => ({ href: `/writing/${entry.data.slug}`, title: entry.data.title })),
-].toSorted((a, b) => a.title.localeCompare(b.title));
-
-const languageNames = new Intl.DisplayNames([defaultLocale], { type: 'language' });
+// Featured projects lead; the rest fill the remaining places in their own order.
+const projects = (await getProjects(locale))
+  .toSorted((a, b) => Number(b.data.featured) - Number(a.data.featured))
+  .slice(0, PREVIEW_COUNT);
+const articles = (await getArticles(locale)).slice(0, PREVIEW_COUNT);
+const credentials = (await getCredentials(locale)).slice(0, PREVIEW_COUNT);
+const notes = (await getNotes(locale)).slice(0, 3);
 ---
 
-<Layout>
-  <main
-    id="main"
-    class="mx-auto flex min-h-dvh w-full max-w-[1160px] flex-col gap-16 px-5 py-16 sm:px-10 sm:py-24"
-  >
-    <header class="flex max-w-[720px] flex-col gap-4">
-      <p class="font-mono text-[0.8125rem] leading-normal text-muted">
-        {t(defaultLocale, 'index.kicker')}
-      </p>
-      <h1 class="text-[2.5rem] leading-[1.12] font-semibold tracking-[-0.02em] sm:text-[3.5rem] sm:leading-[1.08]">
-        {t(defaultLocale, 'index.title')}
-      </h1>
-      <p class="text-lg/relaxed text-muted">{t(defaultLocale, 'index.lede')}</p>
-    </header>
+<Layout footer={false}>
+  <Hero locale={locale} />
+  <div class="flex flex-col gap-20 pt-4 pb-20 lg:gap-32 lg:pb-32">
+    <SelectedWork projects={projects} locale={locale} />
+    <Domains locale={locale} />
+    {notes.length > 0 && <Notes notes={notes} locale={locale} />}
 
-    <section aria-labelledby="collections-heading" class="flex flex-col gap-6">
-      <h2 id="collections-heading" class="text-[1.375rem] leading-[1.3] font-semibold">
-        {t(defaultLocale, 'index.collections')}
-      </h2>
-      <ul class="grid gap-4 sm:grid-cols-3">
-        {collections.map((collection) => (
-          <li class="flex flex-col gap-4 rounded-md border border-border bg-surface p-6">
-            <h3 class="text-lg font-semibold">{t(defaultLocale, collection.key)}</h3>
-            <dl class="grid grid-cols-3 gap-2 text-sm">
-              <div class="flex flex-col">
-                <dt class="text-muted">{t(defaultLocale, 'index.entries')}</dt>
-                <dd class="text-2xl font-semibold">{collection.total}</dd>
-              </div>
-              <div class="flex flex-col">
-                <dt class="text-muted">{t(defaultLocale, 'index.published')}</dt>
-                <dd class="text-2xl font-semibold">{collection.published}</dd>
-              </div>
-              <div class="flex flex-col">
-                <dt class="text-muted">{t(defaultLocale, 'index.drafts')}</dt>
-                <dd class="text-2xl font-semibold">{collection.drafts}</dd>
-              </div>
-            </dl>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section aria-labelledby="locales-heading" class="flex flex-col gap-4">
-      <h2 id="locales-heading" class="text-[1.375rem] leading-[1.3] font-semibold">
-        {t(defaultLocale, 'index.locales')}
-      </h2>
-      <ul class="flex flex-wrap gap-2">
-        {locales.map((locale) => (
-          <li class="rounded-sm bg-surface-strong px-2 py-0.5 font-mono text-[0.8125rem] text-text">
-            {locale} · {languageNames.of(locale)}
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section aria-labelledby="published-heading" class="flex flex-col gap-4">
-      <h2 id="published-heading" class="text-[1.375rem] leading-[1.3] font-semibold">
-        {t(defaultLocale, 'index.publishedEntries')}
-      </h2>
-      {publishedLinks.length === 0 ? (
-        <p class="max-w-[720px] text-muted">{t(defaultLocale, 'index.empty')}</p>
+    <section aria-labelledby="writing-title" class="page-gutter flex flex-col gap-8">
+      <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <SectionHeading id="writing-title" title={t(locale, 'home.writing.title')} />
+        <a href="/writing" class="text-action">
+          {t(locale, 'home.writing.all')}
+        </a>
+      </div>
+      {articles.length === 0 ? (
+        <p class="text-muted">{t(locale, 'writing.empty')}</p>
       ) : (
-        <ul class="flex flex-col">
-          {publishedLinks.map((link) => (
-            <li class="border-b border-border">
-              <a
-                class="flex min-h-11 items-center text-primary underline-offset-4 hover:text-primary-hover hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                href={link.href}
-              >
-                {link.title}
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ArticleList articles={articles} locale={locale} headingLevel="h3" />
       )}
     </section>
 
-    <p class="max-w-[720px] border-t border-border pt-6 text-sm text-muted">
-      {t(defaultLocale, 'index.placeholderNote')}
-    </p>
-  </main>
+    <section
+      aria-labelledby="credentials-title"
+      class="page-gutter grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16"
+    >
+      <div class="flex flex-col items-start gap-4">
+        <SectionHeading
+          id="credentials-title"
+          title={t(locale, 'home.credentials.title')}
+          lede={t(locale, 'home.credentials.lede')}
+        />
+        <a href="/credentials" class="text-action">
+          {t(locale, 'home.credentials.all')}
+        </a>
+      </div>
+      {credentials.length === 0 ? (
+        <p class="text-muted">{t(locale, 'credentials.empty')}</p>
+      ) : (
+        <CredentialList credentials={credentials} locale={locale} />
+      )}
+    </section>
+  </div>
+  <Contact locale={locale} />
 </Layout>

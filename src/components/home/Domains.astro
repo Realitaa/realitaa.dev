@@ -1,0 +1,69 @@
+---
+import { domains } from '../../data';
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+import SectionHeading from '../SectionHeading.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+/** Rows share one height, so each line can end on the middle of its row. */
+const headings = domains.map((_, index) => ((index + 0.5) / domains.length) * 100);
+---
+
+<section aria-labelledby="domains-title" class="bg-surface py-16 lg:py-24">
+  <div class="page-gutter grid gap-10 lg:grid-cols-[4fr_2fr_6fr] lg:gap-0">
+    <div class="self-center">
+      <SectionHeading
+        id="domains-title"
+        title={t(locale, 'home.domains.title')}
+        lede={t(locale, 'home.domains.lede')}
+      />
+    </div>
+    {/* One starting point, several headings. */}
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      class="hidden size-full text-primary lg:block"
+      aria-hidden="true"
+    >
+      {headings.map((y) => (
+        <path
+          d={`M14 50C50 50 45 ${y} 92 ${y}`}
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-dasharray="6 6"
+          stroke-opacity="0.6"
+          vector-effect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+    <ul class="grid auto-rows-fr">
+      {domains.map(({ name, summary }) => (
+        <li class="flex items-center gap-4 py-5">
+          <svg viewBox="0 0 24 24" class="size-5 shrink-0 text-primary" aria-hidden="true">
+            <path
+              d="M23 12L3 3l4 9z"
+              fill="var(--color-paper-lit)"
+              stroke="currentColor"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M23 12L3 21l4-9z"
+              fill="var(--color-paper-shade)"
+              stroke="currentColor"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <div class="flex flex-col gap-1">
+            <h3 class="type-h3">{name[locale]}</h3>
+            <p class="text-muted">{summary[locale]}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

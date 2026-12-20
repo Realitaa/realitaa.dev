@@ -1,0 +1,62 @@
+---
+import { heroPose, heroTrail, leavingPose, leavingTrail } from '../lib/plane/geometry';
+import { SVG_HEIGHT, SVG_WIDTH, drawPlane } from '../lib/plane/svg';
+
+interface Props {
+  pose: 'hero' | 'leaving';
+  class?: string;
+}
+
+const { pose, class: className } = Astro.props;
+const drawing =
+  pose === 'hero' ? drawPlane(heroPose(0), heroTrail) : drawPlane(leavingPose, leavingTrail);
+const fadeId = `trail-fade-${pose}`;
+---
+
+<svg
+  viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+  width={SVG_WIDTH}
+  height={SVG_HEIGHT}
+  class:list={['h-auto w-full overflow-visible text-primary', className]}
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient
+      id={fadeId}
+      gradientUnits="userSpaceOnUse"
+      x1={drawing.trailFrom[0]}
+      y1={drawing.trailFrom[1]}
+      x2={drawing.trailTo[0]}
+      y2={drawing.trailTo[1]}
+    >
+      <stop offset="0" stop-color="currentColor" stop-opacity="0.75"></stop>
+      <stop offset="1" stop-color="currentColor" stop-opacity="0"></stop>
+    </linearGradient>
+  </defs>
+  <path
+    d={drawing.trail}
+    fill="none"
+    stroke={`url(#${fadeId})`}
+    stroke-width="1.8"
+    stroke-dasharray="6.5 6.5"
+  ></path>
+  {drawing.parts.map(({ facets, creases }) => (
+    <g>
+      {facets.map(({ d, light }) => {
+        const paper = `color-mix(in srgb, var(--color-paper-lit) ${light}%, var(--color-paper-shade))`;
+        return <path d={d} style={{ fill: paper, stroke: paper }} stroke-width="0.8" />;
+      })}
+      {creases.map(({ d, weight }) => (
+        <path
+          d={d}
+          fill="none"
+          stroke="currentColor"
+          stroke-width={1.5 * weight}
+          stroke-opacity={0.35 + 0.55 * weight}
+          stroke-linejoin="round"
+        />
+      ))}
+    </g>
+  ))}
+</svg>

@@ -1,42 +1,57 @@
 @import 'tailwindcss';
 
-/* Paper and Dusk tokens from DESIGN.md. Same role names in both themes. */
+/*
+ * Paper and Dusk tokens from DESIGN.md: first value is the light theme, second the dark one.
+ * light-dark() follows color-scheme, so the theme toggle only has to change that property.
+ */
 @theme {
-  --color-background: #ffffee;
-  --color-surface: #f6f3e5;
-  --color-surface-strong: #e9e3cf;
-  --color-text: #1f1a14;
-  --color-muted: #66645a;
-  --color-border: #ddd7c3;
-  --color-border-strong: #8a8473;
-  --color-primary: #71533b;
-  --color-primary-hover: #5a4029;
-  --color-on-primary: #ffffee;
+  --color-background: light-dark(#ffffee, #24231f);
+  --color-surface: light-dark(#f6f3e5, #2f2e29);
+  --color-surface-strong: light-dark(#e9e3cf, #3a3933);
+  --color-text: light-dark(#1f1a14, #f5f3e7);
+  --color-muted: light-dark(#66645a, #b3afa2);
+  --color-border: light-dark(#ddd7c3, #45433c);
+  --color-border-strong: light-dark(#8a8473, #7f7b6e);
+  --color-primary: light-dark(#71533b, #74c0fc);
+  --color-primary-hover: light-dark(#5a4029, #a5d8ff);
+  --color-on-primary: light-dark(#ffffee, #24231f);
 
-  /* Font families are declared now and fall back until the font files are added locally. */
-  --font-sans: 'Google Sans', system-ui, sans-serif;
-  --font-serif: 'Newsreader', Georgia, serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  /* The folded sheet itself: paper facing the light, and paper in its own shade. */
+  --color-paper-lit: light-dark(#fffdf4, #eef5fa);
+  --color-paper-shade: light-dark(#b59e83, #54788f);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #24231f;
-    --color-surface: #2f2e29;
-    --color-surface-strong: #3a3933;
-    --color-text: #f5f3e7;
-    --color-muted: #b3afa2;
-    --color-border: #45433c;
-    --color-border-strong: #7f7b6e;
-    --color-primary: #74c0fc;
-    --color-primary-hover: #a5d8ff;
-    --color-on-primary: #24231f;
+@theme inline {
+  --font-sans: var(--font-google-sans), system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
   }
 }
 
 @layer base {
   body {
-    @apply bg-background text-text font-sans;
+    @apply min-h-dvh overflow-x-clip bg-background font-sans text-text;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
   }
 
   /* R-39: pointer cursor once, in the base layer. */
@@ -47,5 +62,112 @@
   label[for],
   [role='button'] {
     cursor: pointer;
+  }
+}
+
+@utility page-gutter {
+  @apply mx-auto w-full max-w-[1160px] px-4 sm:px-6 lg:px-10;
+}
+
+@utility type-display {
+  @apply text-[clamp(2.5rem,1.6rem+3.6vw,3.5rem)] leading-[1.1] font-semibold tracking-[-0.02em];
+}
+
+@utility type-h2 {
+  @apply text-[clamp(1.625rem,1.4rem+1vw,2rem)] leading-[1.2] font-semibold tracking-[-0.01em];
+}
+
+@utility type-h3 {
+  @apply text-[1.375rem] leading-[1.3] font-semibold;
+}
+
+@utility type-lede {
+  @apply font-serif text-[1.25rem] leading-normal sm:text-[1.375rem];
+}
+
+@utility type-meta {
+  @apply font-mono text-[0.8125rem] leading-normal text-muted;
+}
+
+/* Text link with a comfortable touch area. */
+@utility text-action {
+  @apply inline-flex min-h-11 items-center font-medium text-primary underline decoration-1 underline-offset-4 hover:text-primary-hover hover:decoration-2;
+}
+
+@utility button-primary {
+  @apply inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-5 py-2.5 text-[0.9375rem] font-medium text-on-primary transition-colors duration-[120ms] ease-out hover:bg-primary-hover active:bg-text active:text-background;
+}
+
+@utility button-secondary {
+  @apply inline-flex min-h-11 items-center justify-center rounded-md border border-primary px-5 py-2.5 text-[0.9375rem] font-medium text-primary transition-colors duration-[120ms] ease-out hover:bg-surface active:bg-surface-strong;
+}
+
+/* Markdown output. */
+@utility prose {
+  @apply text-[1.0625rem] leading-[1.7] sm:text-[1.125rem];
+
+  & > * + * {
+    margin-top: 1.25rem;
+  }
+
+  & h2 {
+    @apply mt-12 scroll-mt-6 type-h3 text-[1.5rem];
+  }
+
+  & h3 {
+    @apply mt-8 scroll-mt-6 text-[1.25rem] font-semibold;
+  }
+
+  & a {
+    @apply text-primary underline underline-offset-4 hover:decoration-2;
+  }
+
+  & ul {
+    @apply list-disc pl-6;
+  }
+
+  & ol {
+    @apply list-decimal pl-6;
+  }
+
+  & blockquote {
+    @apply pl-6 font-serif text-[1.375rem];
+  }
+
+  & :not(pre) > code {
+    @apply rounded-sm bg-surface-strong px-1.5 py-0.5 font-mono text-[0.9em];
+  }
+
+  & pre {
+    @apply overflow-x-auto rounded-md border border-border p-4 font-mono text-[0.9375rem] leading-[1.65];
+    background-color: var(--color-surface) !important;
+  }
+
+  & table {
+    @apply block overflow-x-auto;
+  }
+
+  & :is(td, th) {
+    @apply border-b border-border py-2 pr-6 text-left;
+  }
+}
+
+/* Dashed flight lines draw in as their section scrolls by. Static wherever this is unsupported. */
+@utility flight-reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: flight-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+@keyframes flight-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }

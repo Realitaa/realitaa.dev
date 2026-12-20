@@ -1,0 +1,118 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+import ProjectVisual from '../ProjectVisual.astro';
+import SampleTag from '../SampleTag.astro';
+import SectionHeading from '../SectionHeading.astro';
+import TagList from '../TagList.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  locale: Locale;
+}
+
+const { projects, locale } = Astro.props;
+---
+
+<section aria-labelledby="work-title" class="page-gutter flex flex-col gap-10 lg:gap-14">
+  <SectionHeading
+    id="work-title"
+    title={t(locale, 'home.work.title')}
+    lede={t(locale, 'home.work.lede')}
+  />
+
+  {projects.length === 0 ? (
+    <p class="text-muted">{t(locale, 'work.empty')}</p>
+  ) : (
+    <ol class="flex flex-col">
+      {projects.map(({ data }, index) => (
+        <li class="grid md:grid-cols-[72px_1fr]">
+          {/* One flight path runs down the list; every project is a fold mark on it. */}
+          <div class="relative hidden text-primary md:block" aria-hidden="true">
+            <svg
+              viewBox="0 0 48 100"
+              preserveAspectRatio="none"
+              class="absolute inset-y-0 left-0 h-full w-12 flight-reveal"
+            >
+              <path
+                d={
+                  index % 2 === 0
+                    ? 'M24 0C24 22 4 28 4 50S24 78 24 100'
+                    : 'M24 0C24 22 44 28 44 50S24 78 24 100'
+                }
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-dasharray="6 6"
+                stroke-opacity="0.6"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <svg viewBox="0 0 24 24" class="absolute top-0 left-3 size-6 bg-background">
+              <path
+                d="M12 22L3 4l9 4z"
+                fill="var(--color-paper-lit)"
+                stroke="currentColor"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M12 22L21 4l-9 4z"
+                fill="var(--color-paper-shade)"
+                stroke="currentColor"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <article
+            class:list={[
+              'grid items-start gap-6 pb-16 md:grid-cols-[3fr_2fr] lg:gap-12 lg:pb-24',
+              index === 0 ? 'lg:grid-cols-[5fr_6fr]' : 'lg:grid-cols-[7fr_4fr]',
+            ]}
+          >
+            <div class="flex flex-col items-start gap-5">
+              <div class="flex flex-col gap-2">
+                <p class="type-meta">{data.category}</p>
+                <div class="flex flex-wrap items-center gap-3">
+                  <h3 class:list={[index === 0 ? 'type-h2' : 'type-h3']}>
+                    <a
+                      href={`/work/${data.slug}`}
+                      class="inline-flex min-h-11 items-center text-primary underline decoration-1 underline-offset-[6px] hover:decoration-2 active:text-primary-hover"
+                    >
+                      {data.title}
+                    </a>
+                  </h3>
+                  {data.placeholder && <SampleTag locale={locale} />}
+                </div>
+                <p class="max-w-[560px] text-[1.0625rem] leading-[1.6]">{data.summary}</p>
+              </div>
+              <dl class="flex max-w-[560px] flex-col gap-3">
+                {data.problem && (
+                  <div>
+                    <dt class="font-semibold">{t(locale, 'work.problem')}</dt>
+                    <dd class="text-muted">{data.problem}</dd>
+                  </div>
+                )}
+                {data.contribution && (
+                  <div>
+                    <dt class="font-semibold">{t(locale, 'work.contribution')}</dt>
+                    <dd class="text-muted">{data.contribution}</dd>
+                  </div>
+                )}
+              </dl>
+              <TagList tags={data.technologies} label={t(locale, 'work.technologies')} />
+            </div>
+            <ProjectVisual project={projects[index]} locale={locale} />
+          </article>
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <p class="-mt-8 md:pl-[72px]">
+    <a href="/work" class="text-action">
+      {t(locale, 'home.work.all')}
+    </a>
+  </p>
+</section>

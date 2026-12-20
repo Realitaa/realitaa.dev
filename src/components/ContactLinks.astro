@@ -1,0 +1,41 @@
+---
+import { profile } from '../data';
+import type { Locale } from '../i18n/config';
+import { t } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const rows = [
+  {
+    label: t(locale, 'contact.email'),
+    href: profile.email && `mailto:${profile.email}`,
+    text: profile.email,
+  },
+  ...profile.socialLinks.map(({ label, url }) => ({
+    label,
+    href: url,
+    text: url?.replace(/^https?:\/\/(www\.)?/, ''),
+  })),
+  { label: t(locale, 'contact.resume'), href: profile.resumeUrl, text: 'PDF' },
+];
+---
+
+<dl class="grid max-w-[520px] grid-cols-[auto_1fr] gap-x-8">
+  {rows.map(({ label, href, text }) => (
+    <div class="col-span-2 grid min-h-11 grid-cols-subgrid items-center border-b border-border">
+      <dt class="text-muted">{label}</dt>
+      <dd class="min-w-0 wrap-anywhere">
+        {href ? (
+          <a class="text-action" href={href}>
+            {text}
+          </a>
+        ) : (
+          <span class="text-muted italic">{t(locale, 'contact.missing')}</span>
+        )}
+      </dd>
+    </div>
+  ))}
+</dl>

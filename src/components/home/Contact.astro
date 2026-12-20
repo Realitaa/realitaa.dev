@@ -1,0 +1,28 @@
+---
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+import ContactLinks from '../ContactLinks.astro';
+import PaperPlane from '../PaperPlane.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section id="contact" aria-labelledby="contact-title" class="overflow-clip border-t border-border">
+  <div class="page-gutter grid items-center gap-8 py-16 lg:grid-cols-12 lg:py-24">
+    <div class="flex flex-col gap-6 lg:col-span-6">
+      <h2 id="contact-title" class="type-display">
+        {t(locale, 'contact.title')}
+      </h2>
+      <p class="max-w-[520px] type-lede">{t(locale, 'contact.lede')}</p>
+      <ContactLinks locale={locale} />
+    </div>
+    {/* The airplane is already past the page edge: the flight goes on. */}
+    <div class="mr-[-26vw] ml-[20vw] lg:col-span-6 lg:mr-[-22vw] lg:ml-0">
+      <PaperPlane pose="leaving" />
+    </div>
+  </div>
+</section>

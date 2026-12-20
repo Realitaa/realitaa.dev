@@ -1,0 +1,19 @@
+---
+import PaperPlane from '../components/PaperPlane.astro';
+import { defaultLocale as locale } from '../i18n/config';
+import { t } from '../i18n/utils';
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title={t(locale, 'notFound.title')} noindex>
+  <div class="page-gutter grid items-center gap-8 pt-12 lg:grid-cols-2">
+    <div class="flex flex-col items-start gap-6">
+      <h1 class="type-display">{t(locale, 'notFound.title')}</h1>
+      <p class="type-lede">{t(locale, 'notFound.lede')}</p>
+      <a class="button-primary" href="/">
+        {t(locale, 'notFound.home')}
+      </a>
+    </div>
+    <PaperPlane pose="leaving" />
+  </div>
+</Layout>

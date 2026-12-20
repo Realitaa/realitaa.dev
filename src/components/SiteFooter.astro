@@ -1,0 +1,33 @@
+---
+import { profile } from '../data';
+import type { Locale } from '../i18n/config';
+import { t } from '../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const links = [
+  ...(profile.email
+    ? [{ label: t(locale, 'contact.email'), href: `mailto:${profile.email}` }]
+    : []),
+  ...profile.socialLinks.flatMap(({ label, url }) => (url ? [{ label, href: url }] : [])),
+];
+---
+
+<footer class="mt-16 border-t border-border lg:mt-24">
+  <div class="page-gutter flex flex-wrap items-center gap-x-6 py-4">
+    <p class="mr-auto text-muted">
+      {profile.name}, {profile.role[locale].toLowerCase()}
+    </p>
+    {links.map(({ label, href }) => (
+      <a class="text-action" href={href}>
+        {label}
+      </a>
+    ))}
+    <a class="text-action" href="/#contact">
+      {t(locale, 'hero.contact')}
+    </a>
+  </div>
+</footer>

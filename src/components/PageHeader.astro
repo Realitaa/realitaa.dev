@@ -1,0 +1,13 @@
+---
+interface Props {
+  title: string;
+  lede: string;
+}
+
+const { title, lede } = Astro.props;
+---
+
+<header class="flex max-w-[720px] flex-col gap-5 pt-12 pb-10 sm:pt-20 sm:pb-14">
+  <h1 class="type-display">{title}</h1>
+  <p class="type-lede">{lede}</p>
+</header>

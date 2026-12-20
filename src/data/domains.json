@@ -1,0 +1,30 @@
+[
+  {
+    "name": { "en": "Backend and system design", "id": "Backend dan desain sistem" },
+    "summary": {
+      "en": "How services split work, where state lives, and what happens when one part stops answering.",
+      "id": "Cara layanan membagi pekerjaan, di mana state disimpan, dan apa yang terjadi saat satu bagian berhenti merespons."
+    }
+  },
+  {
+    "name": { "en": "Fullstack development", "id": "Pengembangan fullstack" },
+    "summary": {
+      "en": "Following a feature from the database to the button, so that both ends agree on what it does.",
+      "id": "Mengikuti sebuah fitur dari basis data sampai tombol, agar kedua ujungnya sepakat tentang fungsinya."
+    }
+  },
+  {
+    "name": { "en": "Artificial intelligence", "id": "Kecerdasan buatan" },
+    "summary": {
+      "en": "What models can be trusted with, where they fail, and the ordinary software needed around them.",
+      "id": "Apa yang bisa dipercayakan kepada model, di mana model gagal, dan perangkat lunak biasa yang dibutuhkan di sekitarnya."
+    }
+  },
+  {
+    "name": { "en": "Systems programming", "id": "Pemrograman sistem" },
+    "summary": {
+      "en": "Operating systems, memory, and processes: the layer that everything above takes for granted.",
+      "id": "Sistem operasi, memori, dan proses: lapisan yang dianggap sudah beres oleh semua yang ada di atasnya."
+    }
+  }
+]

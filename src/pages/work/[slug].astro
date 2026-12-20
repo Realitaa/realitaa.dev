@@ -1,38 +1,53 @@
 ---
-import { getCollection, render } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import { assertLocalizedEntries } from '../../content/integrity';
+import { render } from 'astro:content';
+import ProjectVisual from '../../components/ProjectVisual.astro';
+import SampleNotice from '../../components/SampleNotice.astro';
+import TagList from '../../components/TagList.astro';
+import { getProjects } from '../../content/queries';
+import { defaultLocale as locale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
-  const all = await getCollection('projects');
-  assertLocalizedEntries('projects', all);
-
-  return all
-    .filter((entry) => entry.data.locale === 'en' && !entry.data.draft)
-    .map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+  const projects = await getProjects('en');
+  return projects.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
+const { data } = entry;
 const { Content } = await render(entry);
 ---
 
-<Layout>
-  <main id="main" class="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-5 py-16 sm:px-10">
-    <p>
-      <a
-        class="inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        href="/work"
-      >
-        {t('en', 'work.back')}
+<Layout title={data.title} description={data.summary} noindex={data.placeholder}>
+  <article class="page-gutter flex flex-col gap-10 pt-6">
+    <header class="flex max-w-[720px] flex-col items-start gap-5">
+      <a class="text-action" href="/work">
+        {t(locale, 'work.back')}
       </a>
-    </p>
-    <h1 class="text-[2.25rem] leading-[1.16] font-medium sm:text-[3rem] sm:leading-[1.12]">
-      {entry.data.title}
-    </h1>
-    <p class="text-lg/relaxed text-muted">{entry.data.summary}</p>
-    <article class="flex flex-col gap-4 text-[1.125rem] leading-[1.7]">
+      <h1 class="type-display">{data.title}</h1>
+      <p class="type-lede">{data.summary}</p>
+      <TagList tags={data.technologies} label={t(locale, 'work.technologies')} />
+      {(data.repositoryUrl || data.liveUrl) && (
+        <div class="flex flex-wrap gap-x-6">
+          {data.repositoryUrl && (
+            <a class="text-action" href={data.repositoryUrl}>
+              {t(locale, 'work.repository')}
+            </a>
+          )}
+          {data.liveUrl && (
+            <a class="text-action" href={data.liveUrl}>
+              {t(locale, 'work.live')}
+            </a>
+          )}
+        </div>
+      )}
+      {data.placeholder && <SampleNotice locale={locale} />}
+    </header>
+    <div class="max-w-[960px]">
+      <ProjectVisual project={entry} locale={locale} />
+    </div>
+    <div class="prose max-w-[720px]">
       <Content />
-    </article>
-  </main>
+    </div>
+  </article>
 </Layout>

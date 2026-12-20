@@ -1,0 +1,54 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import type { Locale } from '../i18n/config';
+import { t } from '../i18n/utils';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+const { coverImage, placeholder, title } = project.data;
+---
+
+{coverImage ? (
+  <Image
+    src={coverImage}
+    alt={title}
+    widths={[480, 800, 1200]}
+    sizes="(min-width: 1024px) 560px, 100vw"
+    class="h-auto w-full rounded-md border border-border"
+  />
+) : (
+  placeholder && (
+    // An unfolded sheet: the creases are the ones a paper airplane leaves behind.
+    <div class="relative aspect-16/10 w-full text-border-strong">
+      <svg viewBox="0 0 160 100" class="size-full" aria-hidden="true">
+        <path
+          d="M0.5 0.5H144L159.5 16V99.5H0.5Z"
+          fill="var(--color-surface)"
+          stroke="currentColor"
+          stroke-width="0.4"
+        />
+        <path
+          d="M144 0.5V16H159.5Z"
+          fill="var(--color-surface-strong)"
+          stroke="currentColor"
+          stroke-width="0.4"
+        />
+        <path
+          d="M0.5 50H159.5M0.5 50L50 0.5M0.5 50L50 99.5M0.5 50L120 0.5M0.5 50L120 99.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="0.4"
+          stroke-dasharray="2 1.6"
+        />
+      </svg>
+      <p class="absolute right-4 bottom-3 bg-surface px-1.5 type-meta">
+        {t(locale, 'sample.image')}
+      </p>
+    </div>
+  )
+)}

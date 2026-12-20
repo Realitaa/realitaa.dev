@@ -1,0 +1,10 @@
+{
+  "name": "Realitaa",
+  "role": { "en": "Software engineer", "id": "Software engineer" },
+  "email": null,
+  "resumeUrl": null,
+  "socialLinks": [
+    { "label": "GitHub", "url": null },
+    { "label": "LinkedIn", "url": null }
+  ]
+}

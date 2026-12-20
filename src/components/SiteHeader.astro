@@ -1,40 +1,77 @@
 ---
-import { defaultLocale } from '../i18n/config';
+import { navigation, profile } from '../data';
+import type { Locale } from '../i18n/config';
 import { t } from '../i18n/utils';
+import ThemeToggle from './ThemeToggle.astro';
 
-// Only destinations that exist. Credentials and About get links once their routes are built (R-24).
-const links = [
-  { href: '/', key: 'nav.home' },
-  { href: '/work', key: 'nav.work' },
-  { href: '/writing', key: 'nav.writing' },
-] as const;
+interface Props {
+  locale: Locale;
+}
 
+const { locale } = Astro.props;
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const isActive = (href: string) =>
-  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="border-b border-border">
-  <nav
-    aria-label={t(defaultLocale, 'nav.label')}
-    class="mx-auto flex w-full max-w-[1160px] items-center px-5 py-2 sm:px-10"
-  >
-    <ul class="flex flex-wrap items-center gap-2">
-      {links.map((link) => (
+  <div class="page-gutter flex items-center gap-2 py-2">
+    <a
+      href="/"
+      aria-current={path === '/' ? 'page' : undefined}
+      class="mr-auto inline-flex min-h-11 items-center text-lg font-semibold hover:text-primary"
+    >
+      {profile.name}
+    </a>
+
+    {/* One list for every width: a native popover on phones (Escape closes it), inline from md up. */}
+    <nav
+      id="site-nav"
+      popover
+      aria-label={t(locale, 'nav.label')}
+      class="fixed inset-x-4 top-16 m-0 w-auto rounded-md border border-border-strong bg-background p-2 text-text md:static md:block md:border-0 md:p-0"
+    >
+      <ul class="flex flex-col md:flex-row md:items-center">
+        {navigation.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={isActive(link.href) ? 'page' : undefined}
+              class:list={[
+                'flex min-h-11 items-center px-3 underline-offset-8 hover:text-primary active:text-primary-hover',
+                isActive(link.href) && 'font-semibold underline decoration-2',
+              ]}
+            >
+              {t(locale, link.key)}
+            </a>
+          </li>
+        ))}
         <li>
           <a
-            href={link.href}
-            aria-current={isActive(link.href) ? 'page' : undefined}
-            class:list={[
-              'inline-flex min-h-11 items-center rounded-sm px-3 text-text hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-              isActive(link.href) &&
-                'font-semibold text-primary underline decoration-2 underline-offset-8',
-            ]}
+            href="/#contact"
+            data-close-nav
+            class="flex min-h-11 items-center px-3 hover:text-primary active:text-primary-hover"
           >
-            {t(defaultLocale, link.key)}
+            {t(locale, 'nav.contact')}
           </a>
         </li>
-      ))}
-    </ul>
-  </nav>
+      </ul>
+    </nav>
+
+    <ThemeToggle locale={locale} />
+    <button
+      type="button"
+      popovertarget="site-nav"
+      class="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-[0.9375rem] font-medium hover:bg-surface active:bg-surface-strong md:hidden"
+    >
+      {t(locale, 'nav.menu')}
+    </button>
+  </div>
 </header>
+
+<script>
+  // A same-page anchor does not navigate away, so the phone menu has to close itself.
+  document.querySelector('[data-close-nav]')?.addEventListener('click', () => {
+    const nav = document.querySelector<HTMLElement>('#site-nav');
+    if (nav?.matches(':popover-open')) nav.hidePopover();
+  });
+</script>

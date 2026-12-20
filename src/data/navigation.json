@@ -1,0 +1,6 @@
+[
+  { "href": "/work", "key": "nav.work" },
+  { "href": "/writing", "key": "nav.writing" },
+  { "href": "/credentials", "key": "nav.credentials" },
+  { "href": "/about", "key": "nav.about" }
+]

@@ -1,0 +1,45 @@
+---
+import { type CollectionEntry, render } from 'astro:content';
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+import SampleTag from '../SampleTag.astro';
+import SectionHeading from '../SectionHeading.astro';
+import FoldStep from './FoldStep.astro';
+
+interface Props {
+  notes: CollectionEntry<'notes'>[];
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const notes = await Promise.all(
+  Astro.props.notes.map(async (note) => ({
+    data: note.data,
+    Content: (await render(note)).Content,
+  })),
+);
+---
+
+<section aria-labelledby="notes-title" class="page-gutter flex flex-col gap-10 lg:gap-14">
+  <SectionHeading
+    id="notes-title"
+    title={t(locale, 'home.notes.title')}
+    lede={t(locale, 'home.notes.lede')}
+  />
+  <ol class="grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-14">
+    {notes.map(({ data, Content }, index) => (
+      <li class="grid grid-cols-[84px_1fr] items-start gap-5 md:flex md:flex-col">
+        <div class="[&_svg]:h-auto [&_svg]:w-[84px] md:[&_svg]:w-[120px]">
+          <FoldStep step={index} />
+        </div>
+        <div class="flex flex-col items-start gap-2">
+          <h3 class="text-[1.1875rem] leading-[1.35] font-semibold">{data.title}</h3>
+          <div class="flex flex-col gap-3 text-muted">
+            <Content />
+          </div>
+          {data.placeholder && <SampleTag locale={locale} />}
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

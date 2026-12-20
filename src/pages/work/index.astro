@@ -1,46 +1,96 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import { assertLocalizedEntries } from '../../content/integrity';
-import { defaultLocale } from '../../i18n/config';
+import PageHeader from '../../components/PageHeader.astro';
+import SampleTag from '../../components/SampleTag.astro';
+import TagList from '../../components/TagList.astro';
+import { getProjects } from '../../content/queries';
+import { defaultLocale as locale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
+import Layout from '../../layouts/Layout.astro';
 
-const all = await getCollection('projects');
-assertLocalizedEntries('projects', all);
-
-const published = all
-  .filter((entry) => entry.data.locale === defaultLocale && !entry.data.draft)
-  .toSorted((a, b) => a.data.title.localeCompare(b.data.title));
+const projects = await getProjects(locale);
+const categories = [...new Set(projects.map(({ data }) => data.category))];
 ---
 
-<Layout>
-  <main
-    id="main"
-    class="mx-auto flex w-full max-w-[1160px] flex-col gap-10 px-5 py-16 sm:px-10 sm:py-24"
-  >
-    <header class="flex max-w-[720px] flex-col gap-4">
-      <h1 class="text-[2.5rem] leading-[1.12] font-semibold tracking-[-0.02em] sm:text-[3.5rem] sm:leading-[1.08]">
-        {t(defaultLocale, 'work.title')}
-      </h1>
-      <p class="text-lg/relaxed text-muted">{t(defaultLocale, 'work.lede')}</p>
-    </header>
+<Layout title={t(locale, 'work.title')} description={t(locale, 'work.lede')}>
+  <div class="page-gutter">
+    <PageHeader title={t(locale, 'work.title')} lede={t(locale, 'work.lede')} />
 
-    {published.length === 0 ? (
-      <p class="max-w-[720px] text-muted">{t(defaultLocale, 'work.empty')}</p>
-    ) : (
-      <ul class="flex flex-col">
-        {published.map((entry) => (
-          <li class="border-b border-border">
-            <a
-              class="flex flex-col gap-1 py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              href={`/work/${entry.data.slug}`}
-            >
-              <span class="text-lg font-semibold text-primary">{entry.data.title}</span>
-              <span class="text-muted">{entry.data.summary}</span>
-            </a>
-          </li>
+    {projects.length === 0 && <p class="text-muted">{t(locale, 'work.empty')}</p>}
+
+    {/* A filter with a single choice would do nothing, so it appears from two categories up. */}
+    {categories.length > 1 && (
+      <div
+        role="group"
+        aria-label={t(locale, 'work.filter')}
+        data-filters
+        hidden
+        class="mb-6 flex flex-wrap gap-x-6"
+      >
+        {['', ...categories].map((category) => (
+          <button
+            type="button"
+            data-category={category}
+            aria-pressed={category === '' ? 'true' : 'false'}
+            class="min-h-11 underline-offset-8 hover:text-primary active:text-primary-hover aria-pressed:font-semibold aria-pressed:underline aria-pressed:decoration-2"
+          >
+            {category || t(locale, 'work.filter.all')}
+          </button>
         ))}
-      </ul>
+      </div>
     )}
-  </main>
+
+    <ul class="border-t border-border">
+      {projects.map(({ data }) => (
+        <li
+          data-project={data.category}
+          class="group relative grid gap-x-12 gap-y-4 border-b border-border py-8 lg:grid-cols-[7fr_5fr] lg:py-10"
+        >
+          <div class="flex flex-col gap-2">
+            <p class="type-meta">{data.category}</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="type-h2">
+                <a
+                  href={`/work/${data.slug}`}
+                  class="text-primary decoration-dashed decoration-1 underline-offset-[6px] group-hover:underline after:absolute after:inset-0 active:text-primary-hover"
+                >
+                  {data.title}
+                </a>
+              </h2>
+              {data.placeholder && <SampleTag locale={locale} />}
+            </div>
+            <p class="max-w-[600px] text-[1.0625rem] leading-[1.6]">{data.summary}</p>
+          </div>
+          <div class="flex flex-col items-start gap-4 lg:pt-7">
+            {data.problem && <p class="text-muted">{data.problem}</p>}
+            <TagList tags={data.technologies} label={t(locale, 'work.technologies')} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
 </Layout>
+
+<script>
+  const filters = document.querySelector<HTMLElement>('[data-filters]');
+  if (filters) {
+    filters.hidden = false;
+    const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+    const projects = document.querySelectorAll<HTMLElement>('[data-project]');
+    filters.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+      const category = button.dataset.category ?? '';
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      for (const project of projects) {
+        project.hidden = category !== '' && project.dataset.project !== category;
+      }
+    });
+  }
+</script>
+
+<style>
+  [data-project][hidden],
+  [data-filters][hidden] {
+    display: none;
+  }
+</style>
