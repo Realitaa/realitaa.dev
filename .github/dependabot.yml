@@ -1,0 +1,36 @@
+# Dependabot version updates: https://docs.github.com/code-security/dependabot
+version: 2
+
+updates:
+  # npm packages (pnpm uses the npm ecosystem; pnpm-lock.yaml is updated automatically)
+  - package-ecosystem: 'npm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '06:00'
+      timezone: 'Asia/Jakarta'
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: 'chore(deps)'
+    labels:
+      - 'dependencies'
+    groups:
+      astro:
+        patterns:
+          - 'astro'
+          - 'astro-*'
+          - '@astrojs/*'
+          - '@iconify-json/*'
+      lint-tooling:
+        patterns:
+          - 'eslint*'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - 'oxlint'
+          - 'oxfmt'
+          - 'eslint-plugin-*'
+      minor-and-patch:
+        update-types:
+          - 'minor'
+          - 'patch'
