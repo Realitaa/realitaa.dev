@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { assertLocalizedEntries } from '../../content/integrity';
+import { formatDate, t } from '../../i18n/utils';
+
+export async function getStaticPaths() {
+  const all = await getCollection('writing');
+  assertLocalizedEntries('writing', all);
+
+  return all
+    .filter((entry) => entry.data.locale === 'en' && !entry.data.draft)
+    .map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Layout>
+  <main id="main" class="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-5 py-16 sm:px-10">
+    <p>
+      <a
+        class="inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        href="/writing"
+      >
+        {t('en', 'writing.back')}
+      </a>
+    </p>
+    <h1 class="text-[2.25rem] leading-[1.16] font-medium sm:text-[3rem] sm:leading-[1.12]">
+      {entry.data.title}
+    </h1>
+    <p>
+      <time
+        class="font-mono text-[0.8125rem] text-muted"
+        datetime={entry.data.pubDate.toISOString()}
+      >
+        {formatDate(entry.data.pubDate, 'en')}
+      </time>
+    </p>
+    <p class="text-lg/relaxed text-muted">{entry.data.summary}</p>
+    <article class="flex flex-col gap-4 text-[1.125rem] leading-[1.7]">
+      <Content />
+    </article>
+  </main>
+</Layout>
