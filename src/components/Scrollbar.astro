@@ -1,0 +1,193 @@
+---
+// The page's own scrollbar. Layout.astro hides the native one before first paint, only for a fine
+// pointer: touch screens, forced colors and no JavaScript keep the browser's.
+// Hidden from assistive tech, like the native one: keys and the wheel scroll the page itself.
+---
+
+<div data-scrollbar aria-hidden="true">
+  <div data-scrollbar-thumb></div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const bar = document.querySelector<HTMLElement>('[data-scrollbar]')!;
+  const thumb = bar.querySelector<HTMLElement>('[data-scrollbar-thumb]')!;
+  const media = matchMedia('(pointer: fine) and (forced-colors: none)');
+
+  /** Where the pointer holds the thumb, from its top. Null when nobody is dragging. */
+  let grip: number | null = null;
+
+  /** How far the page scrolls, and how far the thumb travels for it. */
+  const measure = () => ({
+    scroll: root.scrollHeight - root.clientHeight,
+    travel: bar.clientHeight - thumb.offsetHeight,
+  });
+
+  const place = () => {
+    const { scroll, travel } = measure();
+    const progress = scroll > 0 ? Math.min(Math.max(scrollY / scroll, 0), 1) : 0;
+    thumb.style.translate = `0 ${progress * travel}px`;
+  };
+
+  const resize = () => {
+    bar.toggleAttribute('data-idle', root.scrollHeight <= root.clientHeight);
+    thumb.style.height = `${(root.clientHeight / root.scrollHeight) * 100}%`;
+    place();
+  };
+
+  const drag = (event: PointerEvent) => {
+    if (grip === null) return;
+    const { scroll, travel } = measure();
+    if (travel <= 0) return;
+    const top = event.clientY - bar.getBoundingClientRect().top - grip;
+    // Instant: smooth scrolling would leave the page trailing behind the pointer.
+    scrollTo({ top: (top / travel) * scroll, behavior: 'instant' });
+  };
+
+  const release = () => {
+    grip = null;
+    bar.removeAttribute('data-dragging');
+  };
+
+  bar.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    // Keeps the drag from selecting text.
+    event.preventDefault();
+    const box = thumb.getBoundingClientRect();
+    const onThumb = event.clientY >= box.top && event.clientY <= box.bottom;
+    // A press on the bare track brings the thumb's middle to the pointer.
+    grip = onThumb ? event.clientY - box.top : box.height / 2;
+    bar.setPointerCapture(event.pointerId);
+    bar.setAttribute('data-dragging', '');
+    drag(event);
+  });
+  bar.addEventListener('pointermove', drag);
+  bar.addEventListener('lostpointercapture', release);
+
+  /** The last page's thumb, as shares of the track. */
+  const KEY = 'scrollbar';
+
+  addEventListener('pagehide', () => {
+    if (!root.hasAttribute('data-virtual-scrollbar')) return;
+    // A page too short to scroll counts as a thumb that fills the track.
+    const track = bar.clientHeight;
+    const idle = bar.hasAttribute('data-idle');
+    const size = idle ? 1 : thumb.offsetHeight / track;
+    const top = idle
+      ? 0
+      : (thumb.getBoundingClientRect().top - bar.getBoundingClientRect().top) / track;
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({ size, top }));
+    } catch {
+      // Storage is blocked: the thumb just appears at its new size.
+    }
+  });
+
+  /** Stretches or shrinks the thumb from where the last page left it. */
+  const glide = () => {
+    let last: { size: number; top: number } | null = null;
+    try {
+      last = JSON.parse(sessionStorage.getItem(KEY) ?? 'null');
+      sessionStorage.removeItem(KEY);
+    } catch {
+      // Storage is blocked: there is nothing to start from.
+    }
+    if (!last || !root.hasAttribute('data-virtual-scrollbar')) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Neither page scrolls, so there was no thumb and there is none to show.
+    if (last.size === 1 && bar.hasAttribute('data-idle')) return;
+
+    // Shown even on a short page, so the thumb can fill the track before it leaves.
+    bar.setAttribute('data-gliding', '');
+    const track = bar.clientHeight;
+    // Only the starting frame is given: the end follows the thumb, even if the page scrolls.
+    const animation = thumb.animate(
+      { offset: 0, height: `${last.size * track}px`, translate: `0 ${last.top * track}px` },
+      { duration: 500, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' },
+    );
+    animation.addEventListener('finish', () => bar.removeAttribute('data-gliding'));
+  };
+
+  addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', resize);
+  // The page grows and shrinks as content loads.
+  new ResizeObserver(resize).observe(document.body);
+  media.addEventListener('change', () => {
+    root.toggleAttribute('data-virtual-scrollbar', media.matches);
+    resize();
+  });
+  // Back and forward can restore a page without running this script again.
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    resize();
+    glide();
+  });
+  resize();
+  glide();
+</script>
+
+<style>
+  [data-scrollbar] {
+    display: none;
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 40;
+    width: 0.875rem;
+    touch-action: none;
+  }
+
+  :global(html[data-virtual-scrollbar]) [data-scrollbar]:is(:not([data-idle]), [data-gliding]) {
+    display: block;
+  }
+
+  /* Kept out of the page's crossfade, so the thumb can change size in plain sight. */
+  [data-scrollbar] {
+    view-transition-name: scrollbar;
+  }
+
+  [data-scrollbar-thumb] {
+    position: relative;
+    min-height: 2.75rem;
+    cursor: grab;
+  }
+
+  /* The visible pill is narrower than what can be grabbed. */
+  [data-scrollbar-thumb]::before {
+    content: '';
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-end: 3px;
+    width: 6px;
+    border-radius: 999px;
+    background: var(--color-border-strong);
+  }
+
+  [data-scrollbar]:hover [data-scrollbar-thumb]::before {
+    width: 8px;
+    background: var(--color-primary);
+  }
+
+  [data-scrollbar][data-dragging] :is([data-scrollbar-thumb]) {
+    cursor: grabbing;
+  }
+
+  [data-scrollbar][data-dragging] [data-scrollbar-thumb]::before {
+    width: 8px;
+    background: var(--color-primary-hover);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scrollbar-thumb]::before {
+      transition:
+        width 120ms ease-out,
+        background-color 120ms ease-out;
+    }
+  }
+
+  @media print {
+    [data-scrollbar] {
+      display: none !important;
+    }
+  }
+</style>

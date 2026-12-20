@@ -3,6 +3,7 @@
 import '../styles/global.css';
 import { Font } from 'astro:assets';
 import Courier from '../components/Courier.astro';
+import Scrollbar from '../components/Scrollbar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { profile } from '../data';
@@ -51,6 +52,11 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
       } catch {
         // Storage is blocked: follow the system theme.
       }
+      // Also before first paint, so the page never shifts when Scrollbar.astro takes over.
+      document.documentElement.toggleAttribute(
+        'data-virtual-scrollbar',
+        matchMedia('(pointer: fine) and (forced-colors: none)').matches,
+      );
     </script>
     <script is:inline>
       // Page transitions. This has to be registered before the first frame, so it cannot be a module.
@@ -148,5 +154,6 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site
     </main>
     <SiteFooter locale={locale} joined={footer === 'joined'} />
     <Courier />
+    <Scrollbar />
   </body>
 </html>

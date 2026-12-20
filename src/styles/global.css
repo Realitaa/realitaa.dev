@@ -42,6 +42,16 @@
 }
 
 @layer base {
+  /* Native scrollbars in theme colors: inner scrollers, and the page where Scrollbar.astro is off. */
+  html {
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+
+  /* Scrollbar.astro draws the page's scrollbar instead. */
+  html[data-virtual-scrollbar] {
+    scrollbar-width: none;
+  }
+
   /* Anchor links and programmatic scrolls glide; people who ask for less motion jump. */
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -219,11 +229,13 @@
   }
 
   & pre {
+    scrollbar-width: thin;
     @apply overflow-x-auto rounded-md border border-border p-4 font-mono text-[0.9375rem] leading-[1.65];
     background-color: var(--color-surface) !important;
   }
 
   & table {
+    scrollbar-width: thin;
     @apply block overflow-x-auto;
   }
 
@@ -271,6 +283,16 @@
 [data-courier-live]::view-transition-old(paper-plane) {
   opacity: 0;
   animation: none;
+}
+
+/* The new page's scrollbar animates itself (Scrollbar.astro), so the old picture is not shown. */
+::view-transition-group(scrollbar),
+::view-transition-new(scrollbar) {
+  animation: none;
+}
+
+::view-transition-old(scrollbar) {
+  display: none;
 }
 
 ::view-transition-group(title) {
