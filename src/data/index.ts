@@ -12,7 +12,7 @@ export const profile = z
     name: z.string().min(1),
     role: localized,
     email: z.email().nullable(),
-    resumeUrl: z.string().min(1).nullable(),
+    resumeUrl: localized.nullable(),
     socialLinks: z.array(z.object({ label: z.string().min(1), url: z.url().nullable() })),
   })
   .parse(profileJson);

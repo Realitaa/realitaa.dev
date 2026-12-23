@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const rows = [
+const rows: { label: string; href?: string | null; text?: string | null; download?: boolean }[] = [
   {
     label: t(locale, 'contact.email'),
     href: profile.email && `mailto:${profile.email}`,
@@ -20,17 +20,22 @@ const rows = [
     href: url,
     text: url?.replace(/^https?:\/\/(www\.)?/, ''),
   })),
-  { label: t(locale, 'contact.resume'), href: profile.resumeUrl, text: 'PDF' },
+  {
+    label: t(locale, 'contact.resume'),
+    href: profile.resumeUrl?.[locale],
+    text: 'PDF',
+    download: true,
+  },
 ];
 ---
 
 <dl class="grid max-w-[520px] grid-cols-[auto_1fr] gap-x-8">
-  {rows.map(({ label, href, text }) => (
+  {rows.map(({ label, href, text, download }) => (
     <div class="col-span-2 grid min-h-11 grid-cols-subgrid items-center border-b border-border">
       <dt class="text-muted">{label}</dt>
       <dd class="min-w-0 wrap-anywhere">
         {href ? (
-          <a class="text-action" href={href}>
+          <a class="text-action" href={href} download={download}>
             {text}
             <PaperIcon class="link-mark" />
           </a>

@@ -2,7 +2,7 @@ import type { Locale } from './config';
 
 const en = {
   'site.description':
-    'Realitaa is a software engineer interested in backend, system design, AI, and how computers work underneath.',
+    'Reza Mulia Putra is a full-stack developer and Computer Science student in Medan, interested in AI, automation, and systems programming.',
 
   'nav.label': 'Primary',
   'nav.skip': 'Skip to content',
@@ -24,7 +24,7 @@ const en = {
 
   'hero.title': 'Exploring ideas. Building what comes next.',
   'hero.lede':
-    "I'm Realitaa, a software engineer. I like to find out how things work, why someone built them that way, and whether there is a better way to do it.",
+    "I'm Reza Mulia Putra, a full-stack developer and Computer Science student. I like to find out how things work, why someone built them that way, and whether there is a better way to do it.",
   'hero.work': 'View my work',
   'hero.contact': 'Get in touch',
   'hero.throw': 'Throw it',
@@ -63,6 +63,20 @@ const en = {
   'work.repository': 'View source code',
   'work.live': 'Open the live project',
 
+  'stats.title': 'MagangHub in numbers',
+  'stats.students': 'students in the internship program',
+  'stats.groups': 'internship groups',
+  'stats.companies': 'company names in applications',
+  'stats.status': 'Where those students are now',
+  'stats.status.none': 'Not started',
+  'stats.status.applying': 'Applying',
+  'stats.status.placed': 'Placed, on internship, or finished',
+  'stats.loading': 'Loading the latest figures from MagangHub.',
+  'stats.updated': 'Read live from MagangHub. Last updated',
+  'stats.error': 'The figures could not be loaded from MagangHub.',
+  'stats.noscript': 'These figures are read live and need JavaScript.',
+  'stats.visit': 'See them on MagangHub',
+
   'writing.title': 'Writing',
   'writing.lede': 'Experiments, explanations, and things I had to learn twice.',
   'writing.empty': 'No article is published yet.',
@@ -87,14 +101,23 @@ const en = {
   'about.title': 'About',
   'about.lede':
     'A paper airplane is a flat sheet with a few decisions folded into it. I think about my work in much the same way.',
+  'about.background.title': 'Background',
+  'about.background.1':
+    'I started programming at SMK Negeri 9 Medan, a vocational high school, where I studied Software Engineering and grew into full-stack web development. In 2025 I began a Computer Science degree at Universitas Negeri Medan.',
+  'about.background.2':
+    'The web is still what I know best. The degree focuses on artificial intelligence, so I am learning that now, and I have become interested in systems programming along the way.',
   'about.how.title': 'How I work',
   'about.how.1':
     "I'm rarely satisfied when something simply works. I want to open it up and see why it was designed that way. That habit takes me past web development, down into backend systems, operating systems, and the code underneath them.",
   'about.how.2':
     'I learn by building. I try something, find out where it breaks, and try again with a better idea of the problem. Knowing a framework matters less to me than knowing what it is doing on my behalf.',
+  'about.how.3':
+    'On larger projects I write the domain rules down next to the code, cover them with tests, and let CI check every change. I also work with AI coding agents, and keep the instructions they follow in the repository.',
   'about.direction.title': 'Where I am heading',
   'about.direction.1':
-    'My path has not been a straight line, and I do not expect it to become one. I have a direction: deeper into systems, architecture, and AI. I do not need the whole route before I start.',
+    'I want to work where full-stack engineering, process automation, and machine learning meet: software that takes over repetitive work, with a model inside when the problem calls for one. Full-stack is the part I already have. The rest is what I am studying.',
+  'about.direction.2':
+    'My path has not been a straight line, and I do not expect it to become one. Systems programming is the detour I keep taking, because it shows me what the layers above are standing on.',
   'about.values.title': 'What I hold on to',
   'about.values.curiosity': 'Curiosity',
   'about.values.curiosity.text': 'Ask one more question after the answer seems good enough.',
@@ -118,7 +141,7 @@ export const ui = {
   en,
   id: {
     'site.description':
-      'Realitaa adalah software engineer yang tertarik pada backend, desain sistem, AI, dan cara kerja komputer di lapisan bawah.',
+      'Reza Mulia Putra adalah full-stack developer dan mahasiswa Ilmu Komputer di Medan yang tertarik pada AI, otomasi, dan pemrograman sistem.',
 
     'nav.label': 'Utama',
     'nav.skip': 'Lewati ke konten',
@@ -141,7 +164,7 @@ export const ui = {
 
     'hero.title': 'Menjelajahi ide. Membangun yang berikutnya.',
     'hero.lede':
-      'Saya Realitaa, insinyur perangkat lunak. Saya suka mencari tahu cara kerja sesuatu, mengapa dibuat seperti itu, dan apakah ada cara yang lebih baik.',
+      'Saya Reza Mulia Putra, full-stack developer dan mahasiswa Ilmu Komputer. Saya suka mencari tahu cara kerja sesuatu, mengapa dibuat seperti itu, dan apakah ada cara yang lebih baik.',
     'hero.work': 'Lihat karya saya',
     'hero.contact': 'Hubungi saya',
     'hero.throw': 'Lempar',
@@ -181,6 +204,20 @@ export const ui = {
     'work.repository': 'Lihat kode sumber',
     'work.live': 'Buka proyeknya',
 
+    'stats.title': 'MagangHub dalam angka',
+    'stats.students': 'mahasiswa di program magang',
+    'stats.groups': 'kelompok magang',
+    'stats.companies': 'nama perusahaan di pengajuan',
+    'stats.status': 'Posisi mahasiswa saat ini',
+    'stats.status.none': 'Belum magang',
+    'stats.status.applying': 'Sedang mengajukan',
+    'stats.status.placed': 'Diterima, sedang magang, atau selesai',
+    'stats.loading': 'Memuat angka terbaru dari MagangHub.',
+    'stats.updated': 'Dibaca langsung dari MagangHub. Terakhir diperbarui',
+    'stats.error': 'Angka dari MagangHub tidak bisa dimuat.',
+    'stats.noscript': 'Angka ini dibaca langsung dan membutuhkan JavaScript.',
+    'stats.visit': 'Lihat di MagangHub',
+
     'writing.title': 'Tulisan',
     'writing.lede': 'Eksperimen, penjelasan, dan hal yang harus saya pelajari dua kali.',
     'writing.empty': 'Belum ada artikel yang terbit.',
@@ -205,14 +242,23 @@ export const ui = {
     'about.title': 'Tentang',
     'about.lede':
       'Pesawat kertas adalah selembar kertas datar dengan beberapa keputusan yang dilipat ke dalamnya. Saya memandang pekerjaan saya dengan cara yang mirip.',
+    'about.background.title': 'Latar belakang',
+    'about.background.1':
+      'Saya mulai belajar pemrograman di SMK Negeri 9 Medan, jurusan Rekayasa Perangkat Lunak, lalu mendalaminya sebagai full-stack web developer. Pada 2025 saya mulai kuliah Ilmu Komputer di Universitas Negeri Medan.',
+    'about.background.2':
+      'Web masih menjadi bidang yang paling saya kuasai. Program studi saya berfokus pada kecerdasan buatan, jadi itulah yang sedang saya pelajari. Di tengah jalan, saya juga tertarik pada pemrograman sistem.',
     'about.how.title': 'Cara saya bekerja',
     'about.how.1':
       'Saya jarang puas ketika sesuatu sekadar berfungsi. Saya ingin membukanya dan melihat mengapa dirancang begitu. Kebiasaan itu membawa saya melewati pengembangan web, turun ke sistem backend, sistem operasi, dan kode di bawahnya.',
     'about.how.2':
       'Saya belajar dengan membangun. Saya mencoba, menemukan titik rusaknya, lalu mencoba lagi dengan pemahaman masalah yang lebih baik. Bagi saya, memahami apa yang dikerjakan sebuah framework lebih penting daripada sekadar menguasainya.',
+    'about.how.3':
+      'Di proyek yang lebih besar, saya menuliskan aturan domainnya di samping kode, mengujinya, dan membiarkan CI memeriksa setiap perubahan. Saya juga bekerja dengan agen AI untuk coding, dan menyimpan instruksinya di dalam repositori.',
     'about.direction.title': 'Arah saya',
     'about.direction.1':
-      'Jalan saya tidak lurus, dan saya tidak berharap akan begitu. Arahnya ada: makin dalam ke sistem, arsitektur, dan AI. Saya tidak perlu tahu seluruh rutenya sebelum mulai.',
+      'Saya ingin bekerja di titik temu rekayasa full-stack, otomasi proses, dan machine learning: perangkat lunak yang mengambil alih pekerjaan berulang, dengan model di dalamnya bila masalahnya memang membutuhkan. Bagian full-stack sudah saya miliki. Sisanya sedang saya pelajari.',
+    'about.direction.2':
+      'Jalan saya tidak lurus, dan saya tidak berharap akan begitu. Pemrograman sistem adalah belokan yang terus saya ambil, karena dari sana terlihat apa yang menopang lapisan di atasnya.',
     'about.values.title': 'Yang saya pegang',
     'about.values.curiosity': 'Rasa ingin tahu',
     'about.values.curiosity.text': 'Ajukan satu pertanyaan lagi setelah jawabannya terasa cukup.',

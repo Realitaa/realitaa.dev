@@ -1,10 +1,19 @@
 {
-  "name": "Realitaa",
-  "role": { "en": "Software engineer", "id": "Insinyur perangkat lunak" },
-  "email": null,
-  "resumeUrl": null,
+  "name": "Reza Mulia Putra",
+  "role": {
+    "en": "Full-stack developer and Computer Science student",
+    "id": "Full-stack developer dan mahasiswa Ilmu Komputer"
+  },
+  "email": "rezaputramulia@gmail.com",
+  "resumeUrl": {
+    "en": "/cv/reza-mulia-putra-en.pdf",
+    "id": "/cv/reza-mulia-putra-id.pdf"
+  },
   "socialLinks": [
-    { "label": "GitHub", "url": null },
-    { "label": "LinkedIn", "url": null }
+    { "label": "GitHub", "url": "https://github.com/Realitaa" },
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/realitaa" },
+    { "label": "Instagram", "url": "https://www.instagram.com/reza_mputra01" },
+    { "label": "Threads", "url": "https://www.threads.com/@reza_mputra01" },
+    { "label": "Telegram", "url": "https://t.me/Realitaa822" }
   ]
 }

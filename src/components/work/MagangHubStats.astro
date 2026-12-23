@@ -1,0 +1,156 @@
+---
+import PaperIcon from '../PaperIcon.astro';
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const site = 'https://maganghub.csunimed.com';
+const totals = [
+  { field: 'students_in_program', label: t(locale, 'stats.students') },
+  { field: 'total_groups', label: t(locale, 'stats.groups') },
+  { field: 'total_companies', label: t(locale, 'stats.companies') },
+];
+/** `code` is the status key in the API response. */
+const statuses = [
+  { code: 'belum_magang', label: t(locale, 'stats.status.none'), fill: 'bg-surface-strong' },
+  {
+    code: 'sedang_mengajukan',
+    label: t(locale, 'stats.status.applying'),
+    fill: 'bg-border-strong',
+  },
+  { code: 'akan_melaksanakan', label: t(locale, 'stats.status.placed'), fill: 'bg-primary' },
+];
+---
+
+{/* The one place where the site reads an API in the browser. See "Hard constraints" in AGENTS.md. */}
+<maganghub-stats
+  class="block"
+  data-endpoint={`${site}/api/portfolio/statistics`}
+  data-lang={locale === 'id' ? 'id-ID' : 'en-US'}
+  data-loading={t(locale, 'stats.loading')}
+  data-updated={t(locale, 'stats.updated')}
+  data-error={t(locale, 'stats.error')}
+>
+  <section
+    aria-label={t(locale, 'stats.title')}
+    class="flex flex-col gap-6 border-y border-dashed border-border-strong py-6 text-base/normal"
+  >
+    <dl class="grid gap-x-8 gap-y-4 sm:grid-cols-3">
+      {totals.map(({ field, label }) => (
+        <div class="flex flex-row-reverse items-baseline justify-end gap-3 sm:flex-col-reverse sm:items-start sm:gap-1">
+          <dt class="text-muted">{label}</dt>
+          <dd
+            data-field={field}
+            class="min-w-[2.5ch] font-serif text-[2.75rem] leading-none text-primary tabular-nums"
+          >
+            -
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <div class="flex flex-col gap-3">
+      <p class="font-semibold">{t(locale, 'stats.status')}</p>
+      <div data-bar class="flex h-3 gap-0.5" aria-hidden="true">
+        {statuses.map(({ code, fill }) => (
+          <span
+            data-segment={code}
+            class:list={['min-w-1 basis-0 border border-border-strong', fill]}
+            style="flex-grow: 1"
+          />
+        ))}
+      </div>
+      <dl class="flex flex-wrap gap-x-6 gap-y-2">
+        {statuses.map(({ code, label, fill }) => (
+          <div class="flex items-center gap-2">
+            <dt class="flex items-center gap-2 text-muted">
+              <span class:list={['size-3 border border-border-strong', fill]} aria-hidden="true" />
+              {label}
+            </dt>
+            <dd data-status={code} class="font-semibold tabular-nums">
+              -
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-6">
+      <p data-message role="status" class="min-h-6 text-[0.9375rem] text-muted"></p>
+      <noscript>
+        <p class="text-[0.9375rem] text-muted">{t(locale, 'stats.noscript')}</p>
+      </noscript>
+      <a class="text-action" href={site}>
+        {t(locale, 'stats.visit')}
+        <PaperIcon class="link-mark" />
+      </a>
+    </div>
+  </section>
+</maganghub-stats>
+
+<script>
+  const TIMEOUT_MS = 8000;
+
+  const isCount = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+  class MagangHubStats extends HTMLElement {
+    connectedCallback() {
+      void this.load();
+    }
+
+    async load() {
+      const { endpoint, loading, error } = this.dataset;
+      this.say(loading);
+      this.setAttribute('aria-busy', 'true');
+      try {
+        const response = await fetch(endpoint!, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        this.show(await response.json());
+      } catch {
+        this.say(error);
+      } finally {
+        this.removeAttribute('aria-busy');
+      }
+    }
+
+    /** Checks every value first, so a changed API never leaves the block half filled. */
+    show(data: Record<string, unknown>) {
+      const { lang, updated } = this.dataset;
+      const byStatus = new Map(
+        (data.student_internship_status as { status: string; y: unknown }[]).map(
+          ({ status, y }) => [status, y] as const,
+        ),
+      );
+      const date = new Date(data.updated_at as string);
+      const cells = [
+        ...[...this.querySelectorAll<HTMLElement>('[data-field]')].map(
+          (cell) => [cell, data[cell.dataset.field!]] as const,
+        ),
+        ...[...this.querySelectorAll<HTMLElement>('[data-status]')].map(
+          (cell) => [cell, byStatus.get(cell.dataset.status!)] as const,
+        ),
+      ];
+      if (Number.isNaN(date.valueOf()) || !cells.every(([, value]) => isCount(value))) {
+        throw new Error('Unexpected statistics format');
+      }
+
+      const number = new Intl.NumberFormat(lang);
+      for (const [cell, value] of cells) cell.textContent = number.format(value as number);
+      for (const segment of this.querySelectorAll<HTMLElement>('[data-segment]')) {
+        segment.style.flexGrow = String(byStatus.get(segment.dataset.segment!));
+      }
+      const time = new Intl.DateTimeFormat(lang, { dateStyle: 'long', timeStyle: 'short' });
+      this.say(`${updated} ${time.format(date)}.`);
+    }
+
+    say(message = '') {
+      this.querySelector('[data-message]')!.textContent = message;
+    }
+  }
+
+  customElements.define('maganghub-stats', MagangHubStats);
+</script>

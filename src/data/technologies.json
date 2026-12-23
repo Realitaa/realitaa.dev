@@ -17,6 +17,10 @@
       "icon": "logos:php"
     },
     {
+      "name": "Rust",
+      "icon": "devicon:rust"
+    },
+    {
       "name": "Tailwind CSS",
       "icon": "devicon:tailwindcss"
     },
@@ -33,6 +37,10 @@
     {
       "name": "Vue",
       "icon": "logos:vue"
+    },
+    {
+      "name": "Svelte",
+      "icon": "logos:svelte-icon"
     },
     {
       "name": "Livewire",
@@ -57,16 +65,16 @@
     {
       "name": "CodeIgniter",
       "icon": "logos:codeigniter-icon"
+    },
+    {
+      "name": "Django",
+      "icon": "logos:django-icon"
     }
   ],
   [
     {
       "name": "AWS",
       "icon": "skill-icons:aws-light"
-    },
-    {
-      "name": "Google Cloud",
-      "icon": "material-icon-theme:gcp"
     },
     {
       "name": "Cloudflare",
@@ -77,8 +85,8 @@
       "icon": "devicon:supabase"
     },
     {
-      "name": "Unsplash",
-      "icon": "pixel:unsplash"
+      "name": "PostgreSQL",
+      "icon": "logos:postgresql"
     },
     {
       "name": "Redis",

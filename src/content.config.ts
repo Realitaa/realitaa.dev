@@ -81,6 +81,8 @@ const credentials = defineCollection({
       draft: z.boolean().default(false),
       placeholder,
       issueDate: z.coerce.date().optional(),
+      /** Free text such as "2022 to 2025", for study that has a span instead of an issue date. */
+      period: z.string().min(1).optional(),
       credentialId: z.string().optional(),
       verificationUrl: z.url().optional(),
       image: image().optional(),

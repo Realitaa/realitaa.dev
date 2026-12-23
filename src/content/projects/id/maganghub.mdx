@@ -1,0 +1,57 @@
+---
+title: MagangHub
+slug: maganghub
+translationKey: maganghub
+locale: id
+summary: 'Platform magang Program Studi Ilmu Komputer Universitas Negeri Medan, dari membentuk kelompok sampai menerima sertifikat.'
+problem: 'Magang melibatkan mahasiswa, staf prodi, dan perusahaan, dengan surat dan keputusan yang berpindah di antara mereka. Setiap tahap bergantung pada tahap sebelumnya.'
+contribution: 'Saya merancang dan membangun seluruh aplikasinya: model data, alur kerja, antarmuka, pengujian, dan deployment.'
+category: 'Aplikasi web'
+technologies: ['Laravel', 'PHP', 'Vue', 'TypeScript', 'Inertia.js', 'Tailwind CSS', 'Firebase']
+featured: true
+draft: false
+role: 'Pengembang tunggal'
+status: 'Digunakan'
+startDate: 2026-06-16
+liveUrl: https://maganghub.csunimed.com
+coverImage: ../../../assets/projects/maganghub.png
+order: 1
+---
+
+import MagangHubStats from '../../../components/work/MagangHubStats.astro';
+
+## Gambaran umum
+
+MagangHub menjalankan proses magang di Program Studi Ilmu Komputer Universitas Negeri Medan. Mahasiswa membentuk kelompok, mengajukan magang ke perusahaan, mengisi logbook harian, lalu menerima sertifikat. Staf prodi meninjau pengajuan, menerbitkan surat, dan memantau setiap kelompok. Ini proyek internal, jadi kode sumbernya tidak dibuka.
+
+<MagangHubStats locale="id" />
+
+## Masalah
+
+Ada tiga pihak dalam magang, tetapi hanya dua yang memakai sistem. Kelompok mengirim pengajuan, staf menyetujui, lalu surat permohonan dibawa ke perusahaan. Perusahaan membalas dengan suratnya sendiri, dan kadang hanya menerima sebagian anggota. Aplikasi harus tetap benar, padahal keputusan utamanya terjadi di luar sistem.
+
+## Peran dan kontribusi
+
+Saya mengerjakannya sendiri: memodelkan alurnya, menulis back-end dan antarmukanya, serta menyiapkan pengujian dan deployment.
+
+## Arsitektur
+
+Aplikasinya berupa monolit Laravel dengan antarmuka Vue yang dihubungkan Inertia.js. Laravel memegang aturan bisnis, otorisasi, dan validasi. Vue mengurus tampilan. Fungsi rute untuk front-end dihasilkan dari rute Laravel, sehingga tidak ada URL yang diketik manual di TypeScript.
+
+Ekspor logbook ke DOCX dan pengiriman notifikasi push berjalan sebagai job di antrean. Perintah terjadwal memajukan status kelompok saat tanggal mulai atau selesai tiba.
+
+## Keputusan teknis
+
+**Satu kelompok hanya punya satu status.** Delapan status mencakup perjalanan dari pembentukan sampai selesai magang, dan setiap perpindahan punya pelaku serta syarat yang jelas. Konsekuensinya, setiap pengecualian butuh aturan sendiri, misalnya saat perusahaan menerima dua dari empat anggota.
+
+**Peninjauan mengunci baris yang diubah.** Dua staf bisa membuka pengajuan yang sama. Setiap keputusan berjalan dalam transaksi basis data yang mengunci pengajuan itu dan memeriksa ulang statusnya. Keputusan kedua akan ditolak, bukan menimpa yang pertama.
+
+**Surat dibuat dari template Word.** Staf mengunggah berkas DOCX berisi placeholder, jadi kalimat suratnya bisa diubah tanpa menunggu rilis baru.
+
+## Tantangan
+
+Penerimaan sebagian memengaruhi hampir semua bagian. Saat perusahaan menolak beberapa anggota, anggota lain harus bisa lanjut, sementara yang ditolak bebas bergabung ke kelompok lain. Jika semuanya ditolak, staf memilih antara mengembalikan kelompok ke tahap awal atau membubarkannya.
+
+## Hasil
+
+MagangHub sudah dipakai oleh prodi. Angka di bagian atas halaman ini dibaca dari statistik publiknya saat halaman dibuka.

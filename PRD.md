@@ -15,7 +15,7 @@ Static, file-driven portfolio for a developer's work. Astro, SSG only, English (
 
 ## Technical Constraints
 
-- `output: "static"`. All pages prerendered. No SSR adapter. No `prerender = false`.
+- `output: "static"`. All pages prerendered. No SSR adapter. No `prerender = false`. One runtime exception: the MagangHub case study reads that project's public statistics API in the browser.
 - Output must serve from any static HTTP server. No Node at runtime.
 - TypeScript strict. All collection entries validated with Zod. Invalid content fails the build with a clear error.
 - Two content strategies:
@@ -62,9 +62,9 @@ Minimum fields:
 
 - **Project:** `title`, `slug`, `translationKey`, `locale`, `summary`, `category`, `technologies[]`, `featured`, `draft`. Optional: `problem`, `contribution`, `description`, `role`, `status`, dates, `repositoryUrl`, `liveUrl`, `coverImage`, `order`.
 - **Article:** `title`, `slug`, `translationKey`, `locale`, `summary`, `category`, `tags[]`, `pubDate`, `featured`, `draft`. Optional: `updatedDate`, `coverImage`, `author`.
-- **Credential:** `title`, `slug`, `translationKey`, `locale`, `issuer`, `type` (`education` | `certification` | `achievement`). Optional: `issueDate`, `credentialId`, `verificationUrl`, `image`, `description`, `order`.
+- **Credential:** `title`, `slug`, `translationKey`, `locale`, `issuer`, `type` (`education` | `certification` | `achievement`). Optional: `issueDate`, `period`, `credentialId`, `verificationUrl`, `image`, `description`, `order`.
 - **`placeholder`** (all collections, default `false`): marks sample content. It shows a visible "Sample" label, and its pages are `noindex`.
-- **Profile** (JSON): `name`, `headline`, `summary`, `socialLinks[]`. Optional: `location`, `email`, `resumeUrl`, `avatar`.
+- **Profile** (JSON): `name`, `headline`, `summary`, `socialLinks[]`. Optional: `location`, `email`, `resumeUrl` (one path per locale), `avatar`.
 
 Build-time integrity:
 

@@ -22,7 +22,7 @@ No test runner or type checker is configured (`@astrojs/check` is not installed)
 
 ## Hard constraints
 
-- Static output only: no SSR adapter, no `prerender = false`, no backend, database, or runtime API.
+- Static output only: no SSR adapter, no `prerender = false`, no backend, database, or runtime API. One exception, approved by the owner: `MagangHubStats.astro` reads the public MagangHub statistics in the visitor's browser. Do not add other runtime requests.
 - Add a dependency or client-side framework only when a requirement needs it.
 - Never fabricate projects, results, metrics, or credentials. Mark placeholder content clearly and keep it isolated.
 - No hardcoded interface text in components once the `src/i18n/` dictionary exists. Every label needs `en` and `id`.
@@ -53,8 +53,10 @@ Load the matching skill before starting the work, not after.
 Both locales are built: English at the root, Indonesian under `/id/`. Each page is a view in `src/views/` that takes a `locale` prop; the thin routes in `src/pages/` and `src/pages/id/` pass `en` or `id` to it. Build links with `localePath()` from `src/i18n/utils.ts`, never with a bare `/` path.
 
 - Routing is file-based from `src/pages/`. Pages stay thin: they load entries through `src/content/queries.ts` (locale filter, drafts, order, integrity checks) and pass them to components.
-- `src/data/*.json` holds profile, navigation, domains, and technologies (logo names from Iconify, rendered by `astro-icon`), validated in `src/data/index.ts`. A `null` contact field renders as "Not added yet", never as a dead link.
+- `src/data/*.json` holds profile, navigation, domains, and technologies (logo names from Iconify, rendered by `astro-icon`), validated in `src/data/index.ts`. `resumeUrl` has one path per locale. A `null` contact field renders as "Not added yet", never as a dead link.
 - Entries with `placeholder: true` are samples: labelled in the UI and `noindex`. Replace them before launch.
+- Case studies are Markdown. Use `.mdx` only when one needs a component, as `maganghub.mdx` does with `src/components/work/MagangHubStats.astro`.
+- The CV is a PDF made at build time: `src/resume/` holds its text and template, and `src/pages/cv/[file].pdf.ts` renders it with Fagus, a native binary installed as an optional dependency. The build fails if a CV is longer than one page. Never commit the PDF.
 - `src/lib/plane/` is the paper airplane. `geometry.ts` describes it once. `svg.ts` draws it at build time, `scene.ts` renders the hero, `flight.ts` is the one curve the airplane flies (its trail is the part already flown), `gl.ts` is the WebGL layer under it, and `element.ts` is the `<live-plane>` element that runs it in the hero, in the technology orbit, and over the airfield, where `passes.ts` sets its path.
 - `src/lib/ground.ts` is the rolling ground on top of the footer. `SiteFooter.astro` draws it, and `Airfield.astro` (homepage) puts the tower and vehicles on the same curve, so change the shape only there.
 - `Scrollbar.astro` replaces the page's scrollbar for fine pointers, switched on by the `data-virtual-scrollbar` attribute that `Layout.astro` sets before first paint. Inner scroll areas keep native ones, colored in `global.css`.

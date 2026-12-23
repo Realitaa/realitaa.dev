@@ -25,6 +25,15 @@ const values = ['curiosity', 'experimentation', 'direction', 'creation'] as cons
   <div class="page-gutter">
     <PageHeader title={t(locale, 'about.title')} lede={t(locale, 'about.lede')} />
     <div class="flex flex-col gap-14 lg:gap-20">
+      <section aria-labelledby="background" class="grid gap-4 lg:grid-cols-[4fr_8fr]">
+        <h2 id="background" class="type-h3">
+          {t(locale, 'about.background.title')}
+        </h2>
+        <div class="prose max-w-[680px]">
+          <p>{t(locale, 'about.background.1')}</p>
+          <p>{t(locale, 'about.background.2')}</p>
+        </div>
+      </section>
       <section aria-labelledby="how" class="grid gap-4 lg:grid-cols-[4fr_8fr]">
         <h2 id="how" class="type-h3">
           {t(locale, 'about.how.title')}
@@ -32,6 +41,7 @@ const values = ['curiosity', 'experimentation', 'direction', 'creation'] as cons
         <div class="prose max-w-[680px]">
           <p>{t(locale, 'about.how.1')}</p>
           <p>{t(locale, 'about.how.2')}</p>
+          <p>{t(locale, 'about.how.3')}</p>
         </div>
       </section>
       <section aria-labelledby="direction" class="grid gap-4 lg:grid-cols-[4fr_8fr]">
@@ -40,6 +50,7 @@ const values = ['curiosity', 'experimentation', 'direction', 'creation'] as cons
         </h2>
         <div class="prose max-w-[680px]">
           <p>{t(locale, 'about.direction.1')}</p>
+          <p>{t(locale, 'about.direction.2')}</p>
         </div>
       </section>
       <section aria-labelledby="values" class="grid gap-4 lg:grid-cols-[4fr_8fr]">

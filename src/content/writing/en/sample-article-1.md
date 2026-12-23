@@ -9,7 +9,7 @@ category: 'Sample category'
 tags: ['sample tag']
 pubDate: 2026-03-01
 featured: false
-draft: false
+draft: true
 placeholder: true
 ---
 

@@ -1,0 +1,57 @@
+---
+title: MagangHub
+slug: maganghub
+translationKey: maganghub
+locale: en
+summary: 'The internship platform of the Computer Science program at Universitas Negeri Medan, from forming a group to the final certificate.'
+problem: 'An internship passes through students, staff, and a company, with letters and decisions moving between them. Each step depends on the one before it.'
+contribution: 'I designed and built the whole application: the data model, the workflow, the interface, the tests, and the deployment.'
+category: 'Web application'
+technologies: ['Laravel', 'PHP', 'Vue', 'TypeScript', 'Inertia.js', 'Tailwind CSS', 'Firebase']
+featured: true
+draft: false
+role: 'Sole developer'
+status: 'In use'
+startDate: 2026-06-16
+liveUrl: https://maganghub.csunimed.com
+coverImage: ../../../assets/projects/maganghub.png
+order: 1
+---
+
+import MagangHubStats from '../../../components/work/MagangHubStats.astro';
+
+## Overview
+
+MagangHub runs the internship process of the Computer Science program at Universitas Negeri Medan. Students form a group, apply to a company, keep a daily logbook, and collect a certificate at the end. Staff review applications, issue letters, and follow every group. It is an internal project, so the source code is private.
+
+<MagangHubStats locale="en" />
+
+## Problem
+
+An internship involves three parties, and only two of them use the system. A group submits its plan, staff approve it, and a letter goes to the company on paper. The company answers with a letter of its own, sometimes accepting only part of the group. The application has to stay correct while the real decision happens outside it.
+
+## Role and contribution
+
+I am the only developer. I modelled the workflow, wrote the back end and the interface, and set up testing and deployment.
+
+## Architecture
+
+It is a Laravel monolith with a Vue interface connected through Inertia.js. Laravel owns the business rules, authorization, and validation. Vue handles presentation. Route functions for the front end are generated from the Laravel routes, so no URL is typed by hand in TypeScript.
+
+Exporting a logbook to DOCX and sending push notifications run as queued jobs. Scheduled commands move groups forward when their start or end date arrives.
+
+## Engineering decisions
+
+**A group has one status at a time.** Eight statuses cover the path from forming a group to finishing the internship, and each transition has a defined actor and condition. The cost is that every exception, such as a company accepting two members out of four, needs its own rule.
+
+**Reviews lock the row they change.** Two staff members can open the same application. Each decision runs in a database transaction that locks the application and checks its status again, so the second decision is refused instead of overwriting the first.
+
+**Letters come from a Word template.** Staff upload a DOCX file with placeholders and can change the wording without waiting for a release.
+
+## Challenges
+
+Partial acceptance touches almost everything. When a company turns down some members, the others must continue while the rejected students become free to join another group. When everyone is rejected, staff choose between returning the group to its first stage and dissolving it.
+
+## Results
+
+The program uses MagangHub today. The figures at the top of this page are read from its public statistics when you open the page.
