@@ -3,6 +3,7 @@ import PaperIcon from './PaperIcon.astro';
 import { profile } from '../data';
 import type { Locale } from '../i18n/config';
 import { t } from '../i18n/utils';
+import { externalLinkAttrs } from '../lib/links';
 
 interface Props {
   locale: Locale;
@@ -35,7 +36,12 @@ const rows: { label: string; href?: string | null; text?: string | null; downloa
       <dt class="text-muted">{label}</dt>
       <dd class="min-w-0 wrap-anywhere">
         {href ? (
-          <a class="text-action" href={href} download={download}>
+          <a
+            class="text-action"
+            href={href}
+            download={download}
+            {...externalLinkAttrs(href, Astro.url)}
+          >
             {text}
             <PaperIcon class="link-mark" />
           </a>

@@ -2,6 +2,7 @@
 import PaperIcon from '../PaperIcon.astro';
 import type { Locale } from '../../i18n/config';
 import { t } from '../../i18n/utils';
+import { externalLinkAttrs } from '../../lib/links';
 
 interface Props {
   locale: Locale;
@@ -83,7 +84,7 @@ const statuses = [
       <noscript>
         <p class="text-[0.9375rem] text-muted">{t(locale, 'stats.noscript')}</p>
       </noscript>
-      <a class="text-action" href={site}>
+      <a class="text-action" href={site} {...externalLinkAttrs(site, Astro.url)}>
         {t(locale, 'stats.visit')}
         <PaperIcon class="link-mark" />
       </a>

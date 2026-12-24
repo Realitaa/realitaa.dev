@@ -2,6 +2,7 @@
 import { navigation, profile } from '../data';
 import type { Locale } from '../i18n/config';
 import { localePath, t } from '../i18n/utils';
+import { externalLinkAttrs } from '../lib/links';
 import { GROUND_HEIGHT, groundLine } from '../lib/ground';
 import PaperIcon from './PaperIcon.astro';
 
@@ -74,7 +75,12 @@ const contacts = [
           {`© ${new Date().getFullYear()} ${profile.name}`}
         </p>
         {contacts.map(({ label, href }) => (
-          <a class="text-action" data-footer-link href={href}>
+          <a
+            class="text-action"
+            data-footer-link
+            href={href}
+            {...externalLinkAttrs(href, Astro.url)}
+          >
             {label}
             <PaperIcon class="link-mark" />
           </a>

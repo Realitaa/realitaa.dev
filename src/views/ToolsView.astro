@@ -4,6 +4,7 @@ import PaperIcon from '../components/PaperIcon.astro';
 import { tools } from '../data';
 import { type Locale } from '../i18n/config';
 import { pathsFor, t } from '../i18n/utils';
+import { externalLinkAttrs } from '../lib/links';
 import Layout from '../layouts/Layout.astro';
 
 interface Props {
@@ -37,7 +38,11 @@ const groups = (['made', 'used'] as const)
                 <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                   <h3 class="text-[1.125rem] font-semibold">
                     {url ? (
-                      <a href={url} class="link-line after:absolute after:inset-0">
+                      <a
+                        href={url}
+                        class="link-line after:absolute after:inset-0"
+                        {...externalLinkAttrs(url, Astro.url)}
+                      >
                         {name[locale]}
                         <PaperIcon class="link-mark" />
                       </a>

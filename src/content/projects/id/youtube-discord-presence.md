@@ -14,12 +14,12 @@ role: 'Penulis host Rust pada sebuah fork'
 status: 'Teruji di Linux'
 startDate: 2026-12-06
 repositoryUrl: https://github.com/Realitaa/YouTubeDiscordPresence
-order: 3
+order: 4
 ---
 
 ## Gambaran umum
 
-YouTubeDiscordPresence adalah proyek open source buatan [XFG16](https://github.com/XFG16/YouTubeDiscordPresence). Ekstensi browser membaca video yang sedang diputar, lalu program kecil di desktop meneruskannya ke Discord. Fork saya mengganti program desktop itu dengan versi yang ditulis dalam Rust.
+YouTubeDiscordPresence adalah proyek open source buatan <a href="https://github.com/XFG16/YouTubeDiscordPresence" target="_blank">XFG16</a>. Ekstensi browser membaca video yang sedang diputar, lalu program kecil di desktop meneruskannya ke Discord. Fork saya mengganti program desktop itu dengan versi yang ditulis dalam Rust.
 
 ## Peran dan kontribusi
 

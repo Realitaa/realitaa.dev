@@ -14,12 +14,12 @@ role: 'Author of the Rust host in a fork'
 status: 'Verified on Linux'
 startDate: 2026-12-06
 repositoryUrl: https://github.com/Realitaa/YouTubeDiscordPresence
-order: 3
+order: 4
 ---
 
 ## Overview
 
-YouTubeDiscordPresence is an open source project by [XFG16](https://github.com/XFG16/YouTubeDiscordPresence). A browser extension reads the video that is playing, and a small desktop program passes it to Discord. My fork replaces the desktop program with one written in Rust.
+YouTubeDiscordPresence is an open source project by <a href="https://github.com/XFG16/YouTubeDiscordPresence" target="_blank">XFG16</a>. A browser extension reads the video that is playing, and a small desktop program passes it to Discord. My fork replaces the desktop program with one written in Rust.
 
 ## Role and contribution
 

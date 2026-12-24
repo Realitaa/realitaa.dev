@@ -178,6 +178,11 @@
   }
 }
 
+/* A link to another site: its airplane points to the top right. */
+a[data-external] > .link-mark {
+  rotate: -45deg;
+}
+
 /* Text link with a comfortable touch area. */
 @utility text-action {
   @apply link-line inline-flex min-h-11 items-center font-medium;

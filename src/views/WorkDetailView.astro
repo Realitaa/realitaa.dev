@@ -6,6 +6,7 @@ import BackLink from '../components/BackLink.astro';
 import SampleNotice from '../components/SampleNotice.astro';
 import TagList from '../components/TagList.astro';
 import { detailAlternates, localePath, t } from '../i18n/utils';
+import { externalLinkAttrs } from '../lib/links';
 import Layout from '../layouts/Layout.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { type Locale } from '../i18n/config';
@@ -41,13 +42,21 @@ const { Content } = await render(entry);
       {(data.repositoryUrl || data.liveUrl) && (
         <div class="flex flex-wrap gap-x-6">
           {data.repositoryUrl && (
-            <a class="text-action" href={data.repositoryUrl}>
+            <a
+              class="text-action"
+              href={data.repositoryUrl}
+              {...externalLinkAttrs(data.repositoryUrl, Astro.url)}
+            >
               {t(locale, 'work.repository')}
               <PaperIcon class="link-mark" />
             </a>
           )}
           {data.liveUrl && (
-            <a class="text-action" href={data.liveUrl}>
+            <a
+              class="text-action"
+              href={data.liveUrl}
+              {...externalLinkAttrs(data.liveUrl, Astro.url)}
+            >
               {t(locale, 'work.live')}
               <PaperIcon class="link-mark" />
             </a>
