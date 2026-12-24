@@ -1,0 +1,38 @@
+[
+  {
+    "name": { "en": "PageSpeed JSON summarizer", "id": "Peringkas JSON PageSpeed" },
+    "kind": "made",
+    "url": null,
+    "summary": {
+      "en": "The PageSpeed Saver extension for Chrome exports a whole report as one large JSON file. This tool cuts it down to the parts I need to act on.",
+      "id": "Ekstensi Chrome PageSpeed Saver mengekspor seluruh laporan sebagai satu berkas JSON besar. Tool ini memangkasnya menjadi bagian yang perlu saya tindak lanjuti."
+    }
+  },
+  {
+    "name": { "en": "Image Compressor", "id": "Image Compressor" },
+    "kind": "used",
+    "url": "https://imagecompressor.com/",
+    "summary": {
+      "en": "For making JPEG, PNG, WebP, GIF, and SVG files smaller. The site says images are processed in the browser and never uploaded, which is why I use it.",
+      "id": "Untuk memperkecil berkas JPEG, PNG, WebP, GIF, dan SVG. Menurut situsnya, gambar diproses di browser dan tidak diunggah. Itu alasan saya memakainya."
+    }
+  },
+  {
+    "name": { "en": "Image Converter", "id": "Image Converter" },
+    "kind": "used",
+    "url": "https://imageconverter.com/",
+    "summary": {
+      "en": "For changing image formats, such as HEIC to JPG or PNG to WebP. The site says this also happens in the browser, without an upload.",
+      "id": "Untuk mengubah format gambar, misalnya HEIC ke JPG atau PNG ke WebP. Menurut situsnya, prosesnya juga berjalan di browser tanpa unggahan."
+    }
+  },
+  {
+    "name": { "en": "PageSpeed Insights", "id": "PageSpeed Insights" },
+    "kind": "used",
+    "url": "https://pagespeed.web.dev/",
+    "summary": {
+      "en": "Google's test for how a page performs on phones and desktops. It combines a lab test with data from real visits when there is enough of it.",
+      "id": "Pengujian dari Google untuk performa halaman di ponsel dan desktop. Hasil uji lab digabung dengan data kunjungan nyata jika datanya cukup."
+    }
+  }
+]

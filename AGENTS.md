@@ -53,7 +53,7 @@ Load the matching skill before starting the work, not after.
 Both locales are built: English at the root, Indonesian under `/id/`. Each page is a view in `src/views/` that takes a `locale` prop; the thin routes in `src/pages/` and `src/pages/id/` pass `en` or `id` to it. Build links with `localePath()` from `src/i18n/utils.ts`, never with a bare `/` path.
 
 - Routing is file-based from `src/pages/`. Pages stay thin: they load entries through `src/content/queries.ts` (locale filter, drafts, order, integrity checks) and pass them to components.
-- `src/data/*.json` holds profile, navigation, domains, and technologies (logo names from Iconify, rendered by `astro-icon`), validated in `src/data/index.ts`. `resumeUrl` has one path per locale. A `null` contact field renders as "Not added yet", never as a dead link.
+- `src/data/*.json` holds profile, navigation, domains, tools, and technologies (logo names from Iconify, rendered by `astro-icon`), validated in `src/data/index.ts`. `resumeUrl` has one path per locale. A `null` contact field renders as "Not added yet", never as a dead link. In `tools.json`, only a `made` tool may have a `null` URL, shown as "Not published yet".
 - Entries with `placeholder: true` are samples: labelled in the UI and `noindex`. Replace them before launch.
 - Case studies are Markdown. Use `.mdx` only when one needs a component, as `maganghub.mdx` does with `src/components/work/MagangHubStats.astro`.
 - The CV is a PDF made at build time: `src/resume/` holds its text and template, and `src/pages/cv/[file].pdf.ts` renders it with Fagus, a native binary installed as an optional dependency. The build fails if a CV is longer than one page. Never commit the PDF.

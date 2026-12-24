@@ -9,6 +9,7 @@ const en = {
   'nav.menu': 'Menu',
   'nav.work': 'Work',
   'nav.writing': 'Writing',
+  'nav.tools': 'Tools',
   'nav.credentials': 'Credentials',
   'nav.about': 'About',
   'nav.contact': 'Contact',
@@ -62,6 +63,12 @@ const en = {
   'work.technologies': 'Built with',
   'work.repository': 'View source code',
   'work.live': 'Open the live project',
+
+  'tools.title': 'Tools',
+  'tools.lede': 'Small tools I made for myself, and the ones by other people that I keep using.',
+  'tools.made': 'Made by me',
+  'tools.used': 'What I use',
+  'tools.unpublished': 'Not published yet',
 
   'stats.title': 'MagangHub in numbers',
   'stats.students': 'students in the internship program',
@@ -148,6 +155,7 @@ export const ui = {
     'nav.menu': 'Menu',
     'nav.work': 'Karya',
     'nav.writing': 'Tulisan',
+    'nav.tools': 'Tools',
     'nav.credentials': 'Kredensial',
     'nav.about': 'Tentang',
     'nav.contact': 'Kontak',
@@ -203,6 +211,13 @@ export const ui = {
     'work.technologies': 'Dibuat dengan',
     'work.repository': 'Lihat kode sumber',
     'work.live': 'Buka proyeknya',
+
+    'tools.title': 'Tools',
+    'tools.lede':
+      'Tools kecil yang saya buat untuk keperluan sendiri, dan buatan orang lain yang terus saya pakai.',
+    'tools.made': 'Buatan saya',
+    'tools.used': 'Yang saya pakai',
+    'tools.unpublished': 'Belum dipublikasikan',
 
     'stats.title': 'MagangHub dalam angka',
     'stats.students': 'mahasiswa di program magang',

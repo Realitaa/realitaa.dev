@@ -3,6 +3,7 @@ import domainsJson from './domains.json';
 import navigationJson from './navigation.json';
 import profileJson from './profile.json';
 import technologiesJson from './technologies.json';
+import toolsJson from './tools.json';
 
 const localized = z.object({ en: z.string().min(1), id: z.string().min(1) });
 
@@ -28,11 +29,26 @@ export const technologies = z
   .min(1)
   .parse(technologiesJson);
 
+/** Tools I made or use, in display order. Only my own may lack a URL, while they are unpublished. */
+export const tools = z
+  .array(
+    z.discriminatedUnion('kind', [
+      z.object({
+        kind: z.literal('made'),
+        name: localized,
+        summary: localized,
+        url: z.url().nullable(),
+      }),
+      z.object({ kind: z.literal('used'), name: localized, summary: localized, url: z.url() }),
+    ]),
+  )
+  .parse(toolsJson);
+
 export const navigation = z
   .array(
     z.object({
       href: z.string().startsWith('/'),
-      key: z.enum(['nav.work', 'nav.writing', 'nav.credentials', 'nav.about']),
+      key: z.enum(['nav.work', 'nav.writing', 'nav.tools', 'nav.credentials', 'nav.about']),
     }),
   )
   .parse(navigationJson);

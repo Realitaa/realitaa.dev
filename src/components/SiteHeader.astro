@@ -26,14 +26,14 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       {profile.name}
     </a>
 
-    {/* One list for every width: a native popover on phones (Escape closes it), inline from md up. */}
+    {/* One list for every width: a native popover on phones (Escape closes it), inline from lg up. */}
     <nav
       id="site-nav"
       popover
       aria-label={t(locale, 'nav.label')}
-      class="fixed inset-x-4 top-16 m-0 w-auto rounded-md border border-border-strong bg-background p-2 text-text md:static md:block md:border-0 md:p-0"
+      class="fixed inset-x-4 top-16 m-0 w-auto rounded-md border border-border-strong bg-background p-2 text-text lg:static lg:block lg:border-0 lg:p-0"
     >
-      <ul class="flex flex-col md:flex-row md:items-center">
+      <ul class="flex flex-col lg:flex-row lg:items-center">
         {navigation.map((link) => (
           <li>
             <a
@@ -65,7 +65,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     <button
       type="button"
       popovertarget="site-nav"
-      class="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-[0.9375rem] font-medium hover:bg-surface active:bg-surface-strong md:hidden"
+      class="inline-flex min-h-11 items-center rounded-md border border-border-strong px-4 text-[0.9375rem] font-medium hover:bg-surface active:bg-surface-strong lg:hidden"
     >
       {t(locale, 'nav.menu')}
     </button>

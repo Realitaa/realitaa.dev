@@ -341,6 +341,7 @@ Every interactive component has hover, active, and focus states in both themes; 
 - **ProjectCard:** name, problem, contribution, category, technologies. Featured gets a wider layout. No nested boxes.
 - **ArticleListItem:** divider-separated row, not a card. Date in `meta`, then title and summary.
 - **CredentialItem:** compact row: title, issuer, date. Verification link only when it exists.
+- **Tool row:** divider-separated row: name as the link, its domain in `meta`, then the summary. No logos. Without a URL the name is plain text and the domain gives way to a status.
 - **Metadata, TagList:** metadata in `muted`. Tags are neutral chips, never `primary`.
 - **Category filter:** text buttons with `aria-pressed`; selected gets weight and underline. Empty result names the category and offers clearing.
 - **TableOfContents:** sidebar on wide screens, collapsible block above the article on small ones.

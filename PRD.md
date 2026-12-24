@@ -19,7 +19,7 @@ Static, file-driven portfolio for a developer's work. Astro, SSG only, English (
 - Output must serve from any static HTTP server. No Node at runtime.
 - TypeScript strict. All collection entries validated with Zod. Invalid content fails the build with a clear error.
 - Two content strategies:
-  - `src/data/*.json`: profile, navigation, social links, education, skills, site config.
+  - `src/data/*.json`: profile, navigation, tools, social links, education, skills, site config.
   - Astro Content Collections (Markdown/MDX): projects, writing, credentials.
 
 ## Routes
@@ -30,6 +30,7 @@ Static, file-driven portfolio for a developer's work. Astro, SSG only, English (
 | `/work`, `/work/[slug]`               | `/id/work`, `/id/work/[slug]`               |
 | `/credentials`, `/credentials/[slug]` | `/id/credentials`, `/id/credentials/[slug]` |
 | `/writing`, `/writing/[slug]`         | `/id/writing`, `/id/writing/[slug]`         |
+| `/tools`                              | `/id/tools`                                 |
 | `/about`                              | `/id/about`                                 |
 
 - Slugs are per locale. Link them through a shared `translationKey`, never by matching slugs.
@@ -43,6 +44,7 @@ Static, file-driven portfolio for a developer's work. Astro, SSG only, English (
 - **Credentials:** Education, Certifications, Achievements. Optional "Currently Exploring", never shown as a completed qualification. Sorted newest first unless ordered explicitly. Verification URL is optional.
 - **Writing:** categories, tags, publish date, updated date when set, summary, reading time (computed at build), optional featured flag.
 - **Article:** Markdown/MDX with heading hierarchy, syntax-highlighted code, tables, blockquotes, images with alt text, generated table of contents, references, related articles.
+- **Tools:** one page of links in two groups, tools made by the owner and tools by others. Own tools are hosted elsewhere, never run on this site. No detail pages.
 - **About:** background, education, philosophy, current interests, career direction, contact. Must not duplicate the homepage.
 
 ## Content Model
@@ -65,6 +67,7 @@ Minimum fields:
 - **Credential:** `title`, `slug`, `translationKey`, `locale`, `issuer`, `type` (`education` | `certification` | `achievement`). Optional: `issueDate`, `period`, `credentialId`, `verificationUrl`, `image`, `description`, `order`.
 - **`placeholder`** (all collections, default `false`): marks sample content. It shows a visible "Sample" label, and its pages are `noindex`.
 - **Profile** (JSON): `name`, `headline`, `summary`, `socialLinks[]`. Optional: `location`, `email`, `resumeUrl` (one path per locale), `avatar`.
+- **Tool** (JSON): `name`, `kind` (`made` | `used`), `summary`, `url`. Only a `made` tool may have a `null` URL, shown as "Not published yet".
 
 Build-time integrity:
 
