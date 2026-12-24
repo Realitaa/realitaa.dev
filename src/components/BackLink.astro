@@ -5,14 +5,17 @@ import RestingPlane from './RestingPlane.astro';
 interface Props {
   href: string;
   label: string;
+  /** As on an anchor. With a target, a link to another origin shows its airplane turned to the top right. */
+  target?: '_self' | '_blank' | '_parent' | '_top';
 }
 
-const { href, label } = Astro.props;
+const { href, label, target } = Astro.props;
+const crossOrigin = Boolean(target) && new URL(href, Astro.url).origin !== Astro.url.origin;
 ---
 
 {/* The airplane rests beside the way back on every detail page. */}
 <div class="flex w-full items-center justify-between gap-6">
-  <a class="text-action" href={href}>
+  <a class="text-action" href={href} target={target} data-external={crossOrigin || undefined}>
     {label}
     <PaperIcon class="link-mark" />
   </a>
@@ -20,3 +23,13 @@ const { href, label } = Astro.props;
     <RestingPlane />
   </div>
 </div>
+
+<style>
+  /* Another origin: the mark stays visible and points to the top right (45°). */
+  a[data-external] :global(.link-mark) {
+    width: 1em;
+    margin-inline-start: 0.35em;
+    opacity: 1;
+    rotate: -45deg;
+  }
+</style>
