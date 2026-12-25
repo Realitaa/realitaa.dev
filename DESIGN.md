@@ -225,6 +225,7 @@ The motif changes form with the content. Do not repeat the same plane in every s
 | Contact             | Planes passing a control tower that stands on the footer  |
 | 404                 | The plane leaving the page                                |
 | Between pages       | The plane flies to its place on the next page             |
+| Social cards        | The hero plane at rest, its trail leaving the card        |
 
 Avoid SaaS dashboard, AI landing page, and stock illustration looks.
 

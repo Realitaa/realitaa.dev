@@ -51,9 +51,12 @@ Load the matching skill before starting the work, not after.
 
 ## Architecture
 
-Both locales are built: English at the root, Indonesian under `/id/`. Each page is a view in `src/views/` that takes a `locale` prop; the thin routes in `src/pages/` and `src/pages/id/` pass `en` or `id` to it. Build links with `localePath()` from `src/i18n/utils.ts`, never with a bare `/` path.
+Both locales are built: English at the root, Indonesian under `/id/`. Each page is a view in `src/views/` that takes a `locale` prop; the thin routes in `src/pages/` and `src/pages/id/` pass `en` or `id` to it. Build links with `localePath()` from `src/i18n/utils.ts`, never with a bare `/` path. It adds the trailing slash that `trailingSlash: 'always'` requires.
 
 - Routing is file-based from `src/pages/`. Pages stay thin: they load entries through `src/content/queries.ts` (locale filter, drafts, order, integrity checks) and pass them to components.
+- `getPages()` in `src/content/pages.ts` lists every page with its translations and whether search engines may index it. `Layout.astro` (robots, canonical, hreflang), the sitemap, the social cards, and `src/lib/schema.ts` (JSON-LD) read it. Add a new page there, or the build fails.
+- Social cards are PNGs made at build time by `src/pages/og/[...path].png.ts` with Satori and sharp. `src/lib/card.ts` maps a page to its card.
+- `public/_headers` sets caching and robots headers on Cloudflare Pages.
 - `src/data/*.json` holds profile, navigation, domains, tools, and technologies (logo names from Iconify, rendered by `astro-icon`), validated in `src/data/index.ts`. `resumeUrl` has one path per locale. A `null` contact field renders as "Not added yet", never as a dead link. In `tools.json`, only a `made` tool may have a `null` URL, shown as "Not published yet".
 - Entries with `placeholder: true` are samples: labelled in the UI and `noindex`. Replace them before launch.
 - Case studies are Markdown. Use `.mdx` only when one needs a component, as `maganghub.mdx` does with `src/components/work/MagangHubStats.astro`.
