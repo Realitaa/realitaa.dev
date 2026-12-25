@@ -92,6 +92,16 @@ const statuses = [
   </section>
 </maganghub-stats>
 
+<style>
+  /*
+   * Holds the room its mark opens into. Without it, the wider link could wrap to the next line, leave
+   * the pointer, and jump back, over and over.
+   */
+  a:not(:hover, :focus-visible) {
+    margin-inline-end: 1.35em;
+  }
+</style>
+
 <script>
   const TIMEOUT_MS = 8000;
 
