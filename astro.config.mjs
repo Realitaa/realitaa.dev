@@ -11,6 +11,8 @@ export default defineConfig({
   output: 'static',
   integrations: [icon(), mdx()],
   site: 'https://realitaa.dev',
+  // The host serves each page as a folder and redirects /work to /work/, so links use the final URL.
+  trailingSlash: 'always',
   // Downloaded at build time and served from dist/, so no third-party request at runtime.
   fonts: [
     {

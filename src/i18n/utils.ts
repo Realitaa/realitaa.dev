@@ -12,9 +12,14 @@ export function formatDate(date: Date, locale: Locale): string {
   }).format(date);
 }
 
-/** The path for a locale: English stays at the root, Indonesian lives under /id. */
+/**
+ * The path for a locale: English stays at the root, Indonesian lives under /id.
+ * Ends in a slash, before any #hash, because that is the URL the host serves without a redirect.
+ */
 export function localePath(locale: Locale, path: string): string {
-  return locale === defaultLocale ? path : `/${locale}${path}`;
+  const [pathname = '/', hash] = path.split('#');
+  const page = pathname.endsWith('/') ? pathname : `${pathname}/`;
+  return `${locale === defaultLocale ? '' : `/${locale}`}${page}${hash ? `#${hash}` : ''}`;
 }
 
 /** The same page in every locale, keyed by locale. */

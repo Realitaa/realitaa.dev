@@ -35,7 +35,7 @@ const pageTitle = title
   ? `${title} · ${profile.name}`
   : `${profile.name} · ${profile.role[locale]}`;
 const pageDescription = description ?? t(locale, 'site.description');
-const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
+const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>

@@ -11,16 +11,15 @@ interface Props {
 }
 
 const { locale, alternates = pathsFor('/') } = Astro.props;
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const home = localePath(locale, '/').replace(/\/+$/, '') || '/';
-const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(localePath(locale, href));
 ---
 
 <header class="border-b border-border">
   <div class="page-gutter flex items-center gap-2 py-2">
     <a
       href={localePath(locale, '/')}
-      aria-current={path === home ? 'page' : undefined}
+      aria-current={path === localePath(locale, '/') ? 'page' : undefined}
       class="mr-auto inline-flex min-h-11 items-center text-lg font-semibold hover:text-primary"
     >
       {profile.name}
@@ -38,10 +37,10 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
           <li>
             <a
               href={localePath(locale, link.href)}
-              aria-current={isActive(localePath(locale, link.href)) ? 'page' : undefined}
+              aria-current={isActive(link.href) ? 'page' : undefined}
               class:list={[
                 'flex min-h-11 items-center px-3 underline-offset-8 hover:text-primary active:text-primary-hover',
-                isActive(localePath(locale, link.href)) && 'font-semibold underline decoration-2',
+                isActive(link.href) && 'font-semibold underline decoration-2',
               ]}
             >
               {t(locale, link.key)}
