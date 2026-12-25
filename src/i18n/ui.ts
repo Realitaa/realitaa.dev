@@ -1,6 +1,7 @@
 import type { Locale } from './config';
 
 const en = {
+  'site.title': 'Reza Mulia Putra · Full-stack developer in Medan, Indonesia',
   'site.description':
     'Reza Mulia Putra is a full-stack developer and Computer Science student in Medan, interested in AI, automation, and systems programming.',
 
@@ -117,6 +118,9 @@ const en = {
   'credentials.exploring': 'In progress',
 
   'about.title': 'About',
+  'about.metaTitle': 'About Reza Mulia Putra, full-stack developer in Medan',
+  'about.metaDescription':
+    'Reza Mulia Putra is a full-stack developer in Medan and a Computer Science student at Universitas Negeri Medan, now learning AI and systems programming.',
   'about.lede':
     'A paper airplane is a flat sheet with a few decisions folded into it. I think about my work in much the same way.',
   'about.background.title': 'Background',
@@ -158,6 +162,7 @@ export type UiKey = keyof typeof en;
 export const ui = {
   en,
   id: {
+    'site.title': 'Reza Mulia Putra · Full-stack developer di Medan',
     'site.description':
       'Reza Mulia Putra adalah full-stack developer dan mahasiswa Ilmu Komputer di Medan yang tertarik pada AI, otomasi, dan pemrograman sistem.',
 
@@ -277,6 +282,9 @@ export const ui = {
     'credentials.exploring': 'Sedang berjalan',
 
     'about.title': 'Tentang',
+    'about.metaTitle': 'Tentang Reza Mulia Putra, full-stack developer di Medan',
+    'about.metaDescription':
+      'Reza Mulia Putra adalah full-stack developer di Medan dan mahasiswa Ilmu Komputer Universitas Negeri Medan yang sedang mempelajari AI dan pemrograman sistem.',
     'about.lede':
       'Pesawat kertas adalah selembar kertas datar dengan beberapa keputusan yang dilipat ke dalamnya. Saya memandang pekerjaan saya dengan cara yang mirip.',
     'about.background.title': 'Latar belakang',

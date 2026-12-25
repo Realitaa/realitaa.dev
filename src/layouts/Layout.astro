@@ -34,9 +34,11 @@ if (!page && !unlisted) {
   throw new Error(`${Astro.url.pathname} is missing from getPages() in src/content/pages.ts.`);
 }
 
-const pageTitle = title
-  ? `${title} · ${profile.name}`
-  : `${profile.name} · ${profile.role[locale]}`;
+const pageTitle = title?.includes(profile.name)
+  ? title
+  : title
+    ? `${title} · ${profile.name}`
+    : t(locale, 'site.title');
 const pageDescription = description ?? t(locale, 'site.description');
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site);

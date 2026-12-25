@@ -14,7 +14,11 @@ const { locale } = Astro.props;
 const values = ['curiosity', 'experimentation', 'direction', 'creation'] as const;
 ---
 
-<Layout locale={locale} title={t(locale, 'about.title')} description={t(locale, 'about.lede')}>
+<Layout
+  locale={locale}
+  title={t(locale, 'about.metaTitle')}
+  description={t(locale, 'about.metaDescription')}
+>
   <div class="page-gutter">
     <PageHeader title={t(locale, 'about.title')} lede={t(locale, 'about.lede')} />
     <div class="flex flex-col gap-14 lg:gap-20">
