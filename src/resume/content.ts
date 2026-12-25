@@ -20,6 +20,7 @@ interface Resume {
 
 const url = {
   maganghub: 'https://maganghub.csunimed.com',
+  ecrivaai: 'https://ecrivai.csunimed.com',
   processqueue: 'https://processqueue.realitaa.dev',
   ytdp: 'https://github.com/Realitaa/YouTubeDiscordPresence',
   floodevac: 'https://github.com/Realitaa/floodevac',
@@ -32,7 +33,7 @@ const url = {
 export const resume: Record<Locale, Resume> = {
   en: {
     summary:
-      'Full-stack web developer studying Computer Science, in a program focused on artificial intelligence. Built the internship platform that the program uses today.',
+      'Full-stack web developer working mainly with Laravel, Vue, and TypeScript, and a Computer Science student in a program focused on artificial intelligence. Sole developer of the internship platform that the program uses today, and of an AI essay assessment platform for a lecturer research project.',
     headings: {
       projects: 'Projects',
       experience: 'Experience',
@@ -46,14 +47,21 @@ export const resume: Record<Locale, Resume> = {
         aside: '2026, in use',
         url: url.maganghub,
         detail:
-          'Internship platform for the Computer Science program at Universitas Negeri Medan, from group formation to certificates. Sole developer: data model, workflow, interface, tests, and deployment. Laravel, Vue, TypeScript, Inertia.js.',
+          'Internship platform for the Computer Science program at Universitas Negeri Medan. Replaced repeated interviews at the program office with an online process of eight statuses, from group formation to certificates. Sole developer, from the data model to deployment, with the Head of the program as the source of requirements. Laravel, Vue, TypeScript, Inertia.js, Firebase.',
+      },
+      {
+        title: 'EcrivaAI',
+        aside: '2026, research trial',
+        url: url.ecrivaai,
+        detail:
+          'Essay assessment platform for a research project by lecturers at Universitas Negeri Medan. AI gives the first feedback against the rubric of the teacher, who adds their own scores. Queued jobs call Gemini and retry failed responses, so students never wait on one long request. Sole developer. Laravel, Vue, TypeScript, Gemini API.',
       },
       {
         title: 'ProcessQueue Scheduler',
         aside: '2026, online',
         url: url.processqueue,
         detail:
-          'CPU scheduling playground that animates seven algorithms and explains each decision. The scheduling logic is separate from the interface and covered by unit tests. Vue, TypeScript, Vitest.',
+          'CPU scheduling playground, built for an Operating Systems course, that animates seven algorithms and explains each decision. One animated Gantt chart plays all seven, and the scheduling logic is tested without a browser. Vue, TypeScript, Anime.js, Vitest.',
       },
       {
         title: 'YouTubeDiscordPresence (fork)',
@@ -116,13 +124,16 @@ export const resume: Record<Locale, Resume> = {
         label: 'Web',
         items: 'Laravel, Vue, Nuxt, Inertia.js, Express, hapi, Django, Tailwind CSS',
       },
-      { label: 'Data and services', items: 'PostgreSQL, Redis, RabbitMQ, AWS, Cloudflare' },
+      {
+        label: 'Data and services',
+        items: 'PostgreSQL, Redis, RabbitMQ, AWS, Cloudflare, Firebase, Gemini API',
+      },
       { label: 'Learning now', items: 'artificial intelligence, systems programming' },
     ],
   },
   id: {
     summary:
-      'Full-stack web developer yang sedang kuliah Ilmu Komputer, pada program studi yang berfokus pada kecerdasan buatan. Membangun platform magang yang kini dipakai program studi tersebut.',
+      'Full-stack web developer yang terutama memakai Laravel, Vue, dan TypeScript, sekaligus mahasiswa Ilmu Komputer pada program studi yang berfokus pada kecerdasan buatan. Pengembang tunggal platform magang yang kini dipakai program studi tersebut, dan platform penilaian esai berbantuan AI untuk penelitian dosen.',
     headings: {
       projects: 'Proyek',
       experience: 'Pengalaman',
@@ -136,14 +147,21 @@ export const resume: Record<Locale, Resume> = {
         aside: '2026, digunakan',
         url: url.maganghub,
         detail:
-          'Platform magang Program Studi Ilmu Komputer Universitas Negeri Medan, dari pembentukan kelompok sampai sertifikat. Pengembang tunggal: model data, alur kerja, antarmuka, pengujian, dan deployment. Laravel, Vue, TypeScript, Inertia.js.',
+          'Platform magang Program Studi Ilmu Komputer Universitas Negeri Medan. Menggantikan wawancara berulang di kantor prodi dengan proses daring berisi delapan status, dari pembentukan kelompok sampai sertifikat. Pengembang tunggal, dari model data sampai deployment, dengan kebutuhan sistem dari ketua program studi. Laravel, Vue, TypeScript, Inertia.js, Firebase.',
+      },
+      {
+        title: 'EcrivaAI',
+        aside: '2026, uji coba penelitian',
+        url: url.ecrivaai,
+        detail:
+          'Platform penilaian esai untuk penelitian dosen Universitas Negeri Medan. AI memberi umpan balik pertama berdasarkan rubrik guru, lalu guru menambahkan nilainya sendiri. Gemini dipanggil lewat antrean yang mengulang respons gagal, jadi siswa tidak menunggu satu request panjang. Pengembang tunggal. Laravel, Vue, TypeScript, Gemini API.',
       },
       {
         title: 'ProcessQueue Scheduler',
         aside: '2026, daring',
         url: url.processqueue,
         detail:
-          'Simulator penjadwalan CPU yang menganimasikan tujuh algoritma dan menjelaskan setiap keputusannya. Logika penjadwalan terpisah dari antarmuka dan diuji dengan unit test. Vue, TypeScript, Vitest.',
+          'Simulator penjadwalan CPU untuk mata kuliah Sistem Operasi, yang menganimasikan tujuh algoritma dan menjelaskan setiap keputusannya. Satu Gantt chart beranimasi dipakai ketujuhnya, dan logika penjadwalannya diuji tanpa browser. Vue, TypeScript, Anime.js, Vitest.',
       },
       {
         title: 'YouTubeDiscordPresence (fork)',
@@ -206,7 +224,10 @@ export const resume: Record<Locale, Resume> = {
         label: 'Web',
         items: 'Laravel, Vue, Nuxt, Inertia.js, Express, hapi, Django, Tailwind CSS',
       },
-      { label: 'Data dan layanan', items: 'PostgreSQL, Redis, RabbitMQ, AWS, Cloudflare' },
+      {
+        label: 'Data dan layanan',
+        items: 'PostgreSQL, Redis, RabbitMQ, AWS, Cloudflare, Firebase, Gemini API',
+      },
       { label: 'Sedang dipelajari', items: 'kecerdasan buatan, pemrograman sistem' },
     ],
   },
