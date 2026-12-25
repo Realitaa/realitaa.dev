@@ -11,6 +11,7 @@ import { profile } from '../data';
 import { type Locale, defaultLocale, locales } from '../i18n/config';
 import { t } from '../i18n/utils';
 import { CARD_HEIGHT, CARD_WIDTH, cardPath } from '../lib/card';
+import { schemaJson } from '../lib/schema';
 
 interface Props {
   title?: string;
@@ -44,6 +45,8 @@ const pageDescription = description ?? t(locale, 'site.description');
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site);
 const card = page && new URL(cardPath(page.path), site).href;
+const schema =
+  page && card && schemaJson(page, { site, description: pageDescription, image: card });
 /** Open Graph names a territory as well as a language. */
 const territories: Record<Locale, string> = { en: 'en_US', id: 'id_ID' };
 ---
@@ -173,6 +176,7 @@ const territories: Record<Locale, string> = { en: 'en_US', id: 'id_ID' };
         <meta name="twitter:card" content="summary_large_image" />
       </Fragment>
     )}
+    {schema && <script is:inline type="application/ld+json" set:html={schema} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <Font cssVariable="--font-google-sans" preload />

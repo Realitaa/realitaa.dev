@@ -11,7 +11,13 @@ const localized = z.object({ en: z.string().min(1), id: z.string().min(1) });
 export const profile = z
   .object({
     name: z.string().min(1),
+    /** The name used on GitHub and in the domain. */
+    alternateName: z.string().min(1),
     role: localized,
+    /** `country` is an ISO 3166-1 code. */
+    location: z.object({ city: z.string().min(1), country: z.string().length(2) }),
+    affiliation: z.string().min(1),
+    alumniOf: z.string().min(1),
     email: z.email().nullable(),
     resumeUrl: localized.nullable(),
     socialLinks: z.array(z.object({ label: z.string().min(1), url: z.url().nullable() })),

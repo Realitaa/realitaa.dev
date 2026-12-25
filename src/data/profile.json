@@ -1,9 +1,13 @@
 {
   "name": "Reza Mulia Putra",
+  "alternateName": "Realitaa",
   "role": {
     "en": "Full-stack developer and Computer Science student",
     "id": "Full-stack developer dan mahasiswa Ilmu Komputer"
   },
+  "location": { "city": "Medan", "country": "ID" },
+  "affiliation": "Universitas Negeri Medan",
+  "alumniOf": "SMK Negeri 9 Medan",
   "email": "rezaputramulia@gmail.com",
   "resumeUrl": {
     "en": "/cv/reza-mulia-putra-en.pdf",
