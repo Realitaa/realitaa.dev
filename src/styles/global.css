@@ -239,6 +239,10 @@ a[data-external] > .link-mark {
     background-color: var(--color-surface) !important;
   }
 
+  & figcaption {
+    @apply mt-3 text-center text-[0.9375rem] leading-normal text-balance text-muted;
+  }
+
   & table {
     scrollbar-width: thin;
     @apply block overflow-x-auto;

@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@astrojs/markdown-satteri':
+        specifier: ^0.5.0
+        version: 0.5.0
       '@astrojs/mdx':
         specifier: ^8.2.1
         version: 8.2.1(@astrojs/markdown-satteri@0.5.0)(astro@7.5.2(@typescript-eslint/types@8.76.0)(jiti@2.7.0)(yaml@2.9.1))
@@ -2632,7 +2635,7 @@ snapshots:
 
   '@astrojs/markdown-satteri@0.5.0':
     dependencies:
-      '@astrojs/internal-helpers': 0.14.0
+      '@astrojs/internal-helpers': 0.14.1
       '@astrojs/prism': 4.1.2
       github-slugger: 2.0.0
       satteri: 0.11.7

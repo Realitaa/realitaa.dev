@@ -1,8 +1,10 @@
 // @ts-check
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import icon from 'astro-icon';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, fontProviders } from 'astro/config';
+import { figurePlugin } from './src/lib/figure.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -40,6 +42,7 @@ export default defineConfig({
     },
   ],
   markdown: {
+    processor: satteri({ hastPlugins: [figurePlugin] }),
     shikiConfig: {
       themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
       defaultColor: 'light-dark()',
