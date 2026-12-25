@@ -2,7 +2,7 @@
 import ArticleList from '../components/ArticleList.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { getArticles } from '../content/queries';
-import { pathsFor, t } from '../i18n/utils';
+import { t } from '../i18n/utils';
 import Layout from '../layouts/Layout.astro';
 import { type Locale } from '../i18n/config';
 
@@ -12,17 +12,10 @@ interface Props {
 
 const { locale } = Astro.props;
 
-const alternates = pathsFor('/writing');
-
 const articles = await getArticles(locale);
 ---
 
-<Layout
-  locale={locale}
-  alternates={alternates}
-  title={t(locale, 'writing.title')}
-  description={t(locale, 'writing.lede')}
->
+<Layout locale={locale} title={t(locale, 'writing.title')} description={t(locale, 'writing.lede')}>
   <div class="page-gutter">
     <PageHeader title={t(locale, 'writing.title')} lede={t(locale, 'writing.lede')} />
     {articles.length === 0 ? (

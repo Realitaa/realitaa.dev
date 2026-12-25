@@ -5,10 +5,10 @@ import ProjectVisual from '../components/ProjectVisual.astro';
 import BackLink from '../components/BackLink.astro';
 import SampleNotice from '../components/SampleNotice.astro';
 import TagList from '../components/TagList.astro';
-import { detailAlternates, localePath, t } from '../i18n/utils';
+import { localePath, t } from '../i18n/utils';
 import { externalLinkAttrs } from '../lib/links';
 import Layout from '../layouts/Layout.astro';
-import { getCollection, type CollectionEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 import { type Locale } from '../i18n/config';
 
 interface Props {
@@ -18,19 +18,11 @@ interface Props {
 
 const { locale, entry } = Astro.props;
 
-const alternates = detailAlternates(await getCollection('projects'), entry, '/work');
-
 const { data } = entry;
 const { Content } = await render(entry);
 ---
 
-<Layout
-  locale={locale}
-  alternates={alternates}
-  title={data.title}
-  description={data.summary}
-  noindex={data.placeholder}
->
+<Layout locale={locale} title={data.title} description={data.summary}>
   <article class="page-gutter flex flex-col gap-10 pt-6">
     <header class="flex max-w-[720px] flex-col items-start gap-5">
       <BackLink href={localePath(locale, '/work')} label={t(locale, 'work.back')} />

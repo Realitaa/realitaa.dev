@@ -4,7 +4,7 @@ import PageHeader from '../components/PageHeader.astro';
 import SampleTag from '../components/SampleTag.astro';
 import TagList from '../components/TagList.astro';
 import { getProjects } from '../content/queries';
-import { localePath, pathsFor, t } from '../i18n/utils';
+import { localePath, t } from '../i18n/utils';
 import Layout from '../layouts/Layout.astro';
 import { type Locale } from '../i18n/config';
 
@@ -14,18 +14,11 @@ interface Props {
 
 const { locale } = Astro.props;
 
-const alternates = pathsFor('/work');
-
 const projects = await getProjects(locale);
 const categories = [...new Set(projects.map(({ data }) => data.category))];
 ---
 
-<Layout
-  locale={locale}
-  alternates={alternates}
-  title={t(locale, 'work.title')}
-  description={t(locale, 'work.lede')}
->
+<Layout locale={locale} title={t(locale, 'work.title')} description={t(locale, 'work.lede')}>
   <div class="page-gutter">
     <PageHeader title={t(locale, 'work.title')} lede={t(locale, 'work.lede')} />
 

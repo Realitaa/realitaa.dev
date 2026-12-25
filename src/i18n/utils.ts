@@ -27,18 +27,18 @@ export function pathsFor(path: string): Record<Locale, string> {
   return { en: localePath('en', path), id: localePath('id', path) };
 }
 
-/** The matching entry in each locale, found through the shared translationKey. */
+/** A page's path in each locale it exists in. */
+export type Alternates = Partial<Record<Locale, string>>;
+
+/** The same entry in each locale that has it, found through the shared translationKey. */
 export function detailAlternates(
   entries: { data: { locale: Locale; translationKey: string; slug: string; draft: boolean } }[],
   entry: { data: { translationKey: string } },
   base: string,
-): Record<Locale, string> {
-  const pathFor = (locale: Locale) => {
-    const match = entries.find(
-      ({ data }) =>
-        data.locale === locale && data.translationKey === entry.data.translationKey && !data.draft,
-    );
-    return localePath(locale, match ? `${base}/${match.data.slug}` : base);
-  };
-  return { en: pathFor('en'), id: pathFor('id') };
+): Alternates {
+  return Object.fromEntries(
+    entries
+      .filter(({ data }) => data.translationKey === entry.data.translationKey && !data.draft)
+      .map(({ data }) => [data.locale, localePath(data.locale, `${base}/${data.slug}`)]),
+  );
 }

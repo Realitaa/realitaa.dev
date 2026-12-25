@@ -6,36 +6,40 @@ import Courier from '../components/Courier.astro';
 import Scrollbar from '../components/Scrollbar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
+import { getPages } from '../content/pages';
 import { profile } from '../data';
-import { type Locale, defaultLocale, locales } from '../i18n/config';
+import { type Locale, defaultLocale } from '../i18n/config';
 import { t } from '../i18n/utils';
 
 interface Props {
   title?: string;
   description?: string;
   locale?: Locale;
-  /** Sample pages stay out of search engines. */
-  noindex?: boolean;
+  /** Only for pages outside getPages(), such as the 404. They stay out of search engines. */
+  unlisted?: boolean;
   /** 'joined' lets the footer's ground rise into the last section, which the homepage builds on. */
   footer?: 'spaced' | 'joined';
-  /** This page's path in each locale, for the language switch and hreflang. */
-  alternates?: Record<Locale, string>;
 }
 
 const {
   title,
   description,
   locale = defaultLocale,
-  noindex = false,
+  unlisted = false,
   footer = 'spaced',
-  alternates,
 } = Astro.props;
+
+const page = (await getPages()).find(({ path }) => path === Astro.url.pathname);
+if (!page && !unlisted) {
+  throw new Error(`${Astro.url.pathname} is missing from getPages() in src/content/pages.ts.`);
+}
 
 const pageTitle = title
   ? `${title} · ${profile.name}`
   : `${profile.name} · ${profile.role[locale]}`;
 const pageDescription = description ?? t(locale, 'site.description');
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site);
 ---
 
 <!doctype html>
@@ -126,15 +130,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     />
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    {page?.indexed ? (
+      <Fragment>
+        <link rel="canonical" href={canonical} />
+        {page.hreflangs.map(([code, path]) => (
+          <link rel="alternate" hreflang={code} href={new URL(path, site)} />
+        ))}
+      </Fragment>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    {alternates &&
-      locales.map((code) => (
-        <link rel="alternate" hreflang={code} href={new URL(alternates[code], Astro.site)} />
-      ))}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <Font cssVariable="--font-google-sans" preload />
@@ -148,7 +157,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     >
       {t(locale, 'nav.skip')}
     </a>
-    <SiteHeader locale={locale} alternates={alternates} />
+    <SiteHeader locale={locale} alternates={page?.alternates} />
     <main id="main" class="grow">
       <slot />
     </main>

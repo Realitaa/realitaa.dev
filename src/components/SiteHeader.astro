@@ -1,18 +1,21 @@
 ---
 import { navigation, profile } from '../data';
 import type { Locale } from '../i18n/config';
-import { localePath, pathsFor, t } from '../i18n/utils';
+import { type Alternates, localePath, pathsFor, t } from '../i18n/utils';
 import LanguageSwitch from './LanguageSwitch.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   locale: Locale;
-  alternates?: Record<Locale, string>;
+  alternates?: Alternates;
 }
 
-const { locale, alternates = pathsFor('/') } = Astro.props;
+const { locale, alternates } = Astro.props;
 const path = Astro.url.pathname;
 const isActive = (href: string) => path.startsWith(localePath(locale, href));
+const section = navigation.find(({ href }) => isActive(href));
+/** Without a translation, the language switch leads to the list the page belongs to. */
+const switchPaths = { ...pathsFor(section?.href ?? '/'), ...alternates };
 ---
 
 <header class="border-b border-border">
@@ -59,7 +62,7 @@ const isActive = (href: string) => path.startsWith(localePath(locale, href));
       </ul>
     </nav>
 
-    <LanguageSwitch locale={locale} alternates={alternates} />
+    <LanguageSwitch locale={locale} alternates={switchPaths} />
     <ThemeToggle locale={locale} />
     <button
       type="button"
