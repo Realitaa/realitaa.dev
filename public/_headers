@@ -1,0 +1,9 @@
+# Cloudflare Pages reads this file: https://developers.cloudflare.com/pages/configuration/headers/
+
+# File names carry a content hash, so a changed file gets a new URL.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The same site on the project's own address. Only realitaa.dev belongs in search results.
+https://realitaa-dev.pages.dev/*
+  X-Robots-Tag: noindex
