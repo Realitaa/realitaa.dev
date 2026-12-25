@@ -8,8 +8,9 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { getPages } from '../content/pages';
 import { profile } from '../data';
-import { type Locale, defaultLocale } from '../i18n/config';
+import { type Locale, defaultLocale, locales } from '../i18n/config';
 import { t } from '../i18n/utils';
+import { CARD_HEIGHT, CARD_WIDTH, cardPath } from '../lib/card';
 
 interface Props {
   title?: string;
@@ -42,6 +43,9 @@ const pageTitle = title?.includes(profile.name)
 const pageDescription = description ?? t(locale, 'site.description');
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site);
+const card = page && new URL(cardPath(page.path), site).href;
+/** Open Graph names a territory as well as a language. */
+const territories: Record<Locale, string> = { en: 'en_US', id: 'id_ID' };
 ---
 
 <!doctype html>
@@ -142,10 +146,33 @@ const canonical = new URL(Astro.url.pathname, site);
     ) : (
       <meta name="robots" content="noindex" />
     )}
+    <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={page?.article ? 'article' : 'website'} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={territories[locale]} />
+    {locales
+      .filter((code) => code !== locale && page?.alternates[code])
+      .map((code) => (
+        <meta property="og:locale:alternate" content={territories[code]} />
+      ))}
+    {page?.article?.published && (
+      <meta property="article:published_time" content={page.article.published.toISOString()} />
+    )}
+    {page?.article?.modified && (
+      <meta property="article:modified_time" content={page.article.modified.toISOString()} />
+    )}
+    {page && (
+      <Fragment>
+        <meta property="og:image" content={card} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content={String(CARD_WIDTH)} />
+        <meta property="og:image:height" content={String(CARD_HEIGHT)} />
+        <meta property="og:image:alt" content={`${page.title} · ${profile.name}`} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Fragment>
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <Font cssVariable="--font-google-sans" preload />

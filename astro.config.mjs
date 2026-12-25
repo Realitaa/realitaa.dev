@@ -42,6 +42,15 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['ui-monospace', 'monospace'],
     },
+    {
+      // Only for the social cards: Satori needs a file with the heading weight built in. No page loads it.
+      provider: fontProviders.google(),
+      name: 'Google Sans',
+      cssVariable: '--font-card',
+      weights: ['600'],
+      styles: ['normal'],
+      subsets: ['latin'],
+    },
   ],
   markdown: {
     processor: satteri({ hastPlugins: [figurePlugin] }),
