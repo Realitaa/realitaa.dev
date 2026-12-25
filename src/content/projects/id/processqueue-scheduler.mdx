@@ -1,0 +1,70 @@
+---
+title: ProcessQueue Scheduler
+slug: processqueue-scheduler
+translationKey: processqueue
+locale: id
+summary: 'Simulator penjadwalan CPU yang menganimasikan tujuh algoritma dan menjelaskan setiap keputusan penjadwalnya.'
+problem: 'Gantt chart yang sudah jadi menunjukkan proses mana yang berjalan dan kapan. Alasan penjadwal memilih proses itu tidak terlihat.'
+contribution: 'Saya membangunnya sendiri, dari algoritma penjadwalan dan pengujiannya sampai animasi dan penjelasannya.'
+category: 'Simulasi interaktif'
+technologies: ['Vue', 'TypeScript', 'Vite', 'Vitest', 'Anime.js']
+featured: true
+draft: false
+role: 'Pengembang tunggal'
+status: 'Daring'
+startDate: 2026-12-02
+repositoryUrl: https://github.com/Realitaa/processqueue-scheduler
+liveUrl: https://processqueue.realitaa.dev
+coverImage: ../../../assets/projects/processqueue-scheduler/landing.png
+order: 3
+---
+
+import ProcessQueueLayers from '../../../components/work/ProcessQueueLayers.astro';
+
+## Gambaran umum
+
+Pilih algoritma, tekan Putar, lalu coba tebak proses mana yang mendapat CPU berikutnya. Gantt chart-nya tersusun di depan Anda, balok demi balok, sementara proses lain menunggu di ready queue. Setiap kali penjadwal memilih, Anda bisa melihat alasannya.
+
+Prosesnya bisa Anda isi sendiri, dari tiga sampai sepuluh, atau dibuat acak. Ada tujuh algoritma: FCFS, SJF, SRTF, priority dengan dan tanpa preemption, round robin, dan HRN. Antarmukanya tersedia dalam bahasa Inggris dan Indonesia.
+
+ProcessQueue Scheduler saya buat untuk memenuhi tugas proyek mata kuliah Sistem Operasi.
+
+## Masalah
+
+Di materi kuliah kami, Gantt chart muncul dalam keadaan sudah jadi. Slide round robin di bawah ini memuat tabel proses, lalu langsung sebelas balok yang sudah berurutan.
+
+![Slide materi round robin berisi tabel empat proses dengan quantum 3, dan Gantt chart lengkap dari waktu 0 sampai 29.](../../../assets/projects/processqueue-scheduler/gantt-chart-book.png 'Slide materi Penjadwalan Round Robin. Gantt chart-nya sudah lengkap sejak awal.')
+
+Yang tidak terlihat adalah jalan menuju ke sana: proses apa saja yang sedang menunggu di waktu 15, nilai apa yang dibandingkan, dan mengapa P2 yang terpilih. Mahasiswa harus menyusun ulang semua itu sendiri.
+
+## Arsitektur
+
+Kodenya berlapis supaya logika penjadwalan tidak bergantung pada tampilan.
+
+<ProcessQueueLayers locale="id" />
+
+Fungsi murni menerima daftar proses dan mengembalikan linimasa beserta metriknya. Lapisan berikutnya mengubah linimasa itu menjadi langkah animasi, lapisan pemutaran menjalankannya, baru kemudian Vue menggambarnya. Algoritmanya bisa diuji tanpa browser.
+
+## Keputusan teknis
+
+**Penjadwal mencatat alasannya.** Setiap pilihan disimpan bersama nilai yang dibandingkan. Panel "Mengapa proses ini?" dan Mode Prediksi, tempat Anda menebak proses berikutnya, membaca catatan yang sama.
+
+**Kalau nilainya sama, ada aturan siapa yang duluan.** Misalnya SJF, yang memilih proses dengan burst time terpendek. Bila P2 dan P3 sama-sama membutuhkan 3 ms, algoritmanya sendiri tidak punya jawaban. Di aplikasi ini, yang datang lebih dulu yang menang. Kalau waktu datangnya juga sama, yang menang adalah yang barisnya lebih atas di tabel.
+
+Round robin punya kasus yang lebih rumit. Misalkan quantum-nya 3 ms dan jatah P1 habis di waktu 3, padahal P1 belum selesai. Tepat saat itu P2 datang. Keduanya masuk antrean pada saat yang sama. Saya menempatkan P2 di depan, jadi P2 berjalan berikutnya dan P1 menunggu giliran. Kalau urutannya dibalik, P1 langsung berjalan lagi dan Gantt chart-nya berbeda. Buku teks bisa memakai aturan lain, jadi aturan ini saya tulis di dokumentasi.
+
+**Impor CSV tidak pernah masuk setengah.** Selain mengetik di tabel, pengguna bisa mengimpor daftar proses dari berkas CSV atau menempelkan teksnya. Satu baris yang salah, misalnya burst time bernilai 0, membatalkan seluruh impor. Aplikasi menyebutkan baris mana yang bermasalah, dan proses yang sedang dipakai tidak berubah. Kalau barisnya dilewati begitu saja, pengguna bisa mempelajari hasil dari data yang tidak lengkap tanpa menyadarinya.
+
+## Tantangan
+
+Menghitung jadwal ternyata bagian yang lebih mudah. Yang sulit adalah membuat satu Gantt chart beranimasi yang bisa dipakai tujuh algoritma, tanpa menulis animasi baru untuk masing-masing.
+
+**Chart yang tidak mengenal algoritma.** Chart-nya hanya menyediakan gerakan dasar: menjatuhkan balok, memanjangkannya, memotongnya, atau memindahkannya dari ready queue ke CPU. Anime.js menganimasikan setiap gerakan, dan chart menunggu satu gerakan selesai sebelum memulai yang berikutnya. Chart tidak pernah tahu apakah yang sedang diputar itu FCFS atau round robin.
+
+**Aturan yang ditulis sebagai data.** Aturan setiap algoritma diterjemahkan menjadi daftar langkah, dan setiap langkah berisi perintah untuk chart, seperti "pindahkan P2 dari antrean" atau "panjangkan P2 sampai waktu 6". Algoritma yang mirip memakai penyusun langkah yang sama. Round robin, misalnya, cukup memberi tahu cara mengurutkan antreannya dan pesan apa yang muncul saat quantum habis.
+
+**Orkestrator di antara keduanya.** Orkestrator membaca daftar langkah itu, memanggil gerakan chart satu per satu, dan menunggu animasinya selesai. Bagian tersulitnya datang dari pengguna, yang bisa menekan jeda, mundur, atau melompat saat balok masih bergerak. Karena itu orkestrator menyimpan keadaan chart setelah setiap perintah, supaya langkah bisa diputar mundur. Saat pengguna melompat, animasi yang sedang berjalan dibatalkan. Titik yang sudah pernah dilewati dipulihkan dari simpanan, sedangkan titik yang belum pernah dicapai disusun dengan menjalankan langkah-langkahnya dari awal tanpa animasi.
+
+## Hasil
+
+Aplikasinya sudah daring dan kodenya terbuka. Di dalamnya ada studi kasus seperti convoy effect dan starvation, serta perbandingan ketujuh algoritma pada input yang sama.

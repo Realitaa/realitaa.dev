@@ -1,0 +1,70 @@
+---
+title: ProcessQueue Scheduler
+slug: processqueue-scheduler
+translationKey: processqueue
+locale: en
+summary: 'A CPU scheduling playground that animates seven algorithms and explains every decision the scheduler makes.'
+problem: 'A finished Gantt chart shows what ran and when. It does not show why the scheduler picked that process.'
+contribution: 'I built it alone, from the scheduling algorithms and their tests to the animation and the explanations.'
+category: 'Interactive simulation'
+technologies: ['Vue', 'TypeScript', 'Vite', 'Vitest', 'Anime.js']
+featured: true
+draft: false
+role: 'Sole developer'
+status: 'Online'
+startDate: 2026-12-02
+repositoryUrl: https://github.com/Realitaa/processqueue-scheduler
+liveUrl: https://processqueue.realitaa.dev
+coverImage: ../../../assets/projects/processqueue-scheduler/landing.png
+order: 3
+---
+
+import ProcessQueueLayers from '../../../components/work/ProcessQueueLayers.astro';
+
+## Overview
+
+Choose an algorithm, press Play, and try to guess which process gets the CPU next. The Gantt chart builds up in front of you, block by block, while the other processes wait in the ready queue. Each time the scheduler picks one, you can see why.
+
+You can enter the processes yourself, between three and ten of them, or generate them at random. There are seven algorithms: FCFS, SJF, SRTF, priority with and without preemption, round robin, and HRN. The interface is in English and Indonesian.
+
+I built ProcessQueue Scheduler as the project assignment for my Operating Systems course.
+
+## Problem
+
+In our course material, a Gantt chart arrives already finished. The round robin slide below shows a table of processes, then goes straight to eleven blocks in their final order.
+
+![A round robin lecture slide in Indonesian with a table of four processes, a quantum of 3, and a complete Gantt chart from time 0 to 29.](../../../assets/projects/processqueue-scheduler/gantt-chart-book.png 'A slide from our round robin lecture, in Indonesian. The Gantt chart is complete from the start.')
+
+What it leaves out is how the chart got there: which processes were waiting at time 15, what was compared, and why P2 was chosen. Students have to work all of that out for themselves.
+
+## Architecture
+
+The code is layered so that scheduling never depends on drawing.
+
+<ProcessQueueLayers locale="en" />
+
+Pure functions take the processes and return a timeline with its metrics. The next layer turns that timeline into animation steps, the playback layer runs them, and only then does Vue draw the result. The algorithms can be tested without a browser.
+
+## Engineering decisions
+
+**The scheduler records its reasons.** Each choice is stored with the values that were compared. The "Why this process?" panel and Prediction Mode, where you pick the next process yourself, both read from that record.
+
+**When values are equal, a rule decides who goes first.** Take SJF, which picks the process with the shortest burst time. If P2 and P3 both need 3 ms, the algorithm itself has no answer. In this app, the one that arrived first wins. If they also arrived together, the one higher up in the table wins.
+
+Round robin has a trickier case. Say the quantum is 3 ms and P1 uses up its turn at time 3 with work still left, exactly when P2 arrives. Both join the queue at the same moment. I put P2 in front, so P2 runs next and P1 waits. The other way round, P1 would run again immediately and the Gantt chart would look different. Textbooks may use another rule, so this one is documented.
+
+**A CSV import never goes in halfway.** Besides typing into the table, you can import a list of processes from a CSV file or paste it as text. One bad row, such as a burst time of 0, cancels the whole import. The app names the row that failed, and the processes already in use stay as they were. If it skipped the row instead, you could end up studying results from incomplete data without noticing.
+
+## Challenges
+
+Computing the schedule turned out to be the easier part. The hard part was building one animated Gantt chart that seven algorithms could share, without writing new animations for each of them.
+
+**A chart that knows no algorithms.** The chart only offers basic moves: drop a block, extend it, split it, or move it from the ready queue to the CPU. Anime.js animates each move, and the chart waits for one to finish before starting the next. It never knows whether it is playing FCFS or round robin.
+
+**Rules written as data.** Each algorithm's rules are translated into a list of steps, and each step holds commands for the chart, such as "move P2 out of the queue" or "extend P2 to time 6". Similar algorithms share the same step builder. Round robin, for example, only has to say how its queue is ordered and which message appears when a quantum runs out.
+
+**An orchestrator between the two.** The orchestrator reads that list, calls the chart's moves one at a time, and waits for each animation to finish. The hardest part came from the user, who can pause, step back, or jump while a block is still moving. So the orchestrator saves the state of the chart after every command, which lets it play a step in reverse. When the user jumps, it cancels the running animation. A point that was already played is restored from its saved state, and one that was never reached is built by running the steps from the start without animation.
+
+## Results
+
+The app is online and the source is public. It includes case studies for effects such as the convoy effect and starvation, and compares all seven algorithms on the same input.

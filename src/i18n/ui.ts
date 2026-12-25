@@ -84,6 +84,17 @@ const en = {
   'stats.noscript': 'These figures are read live and need JavaScript.',
   'stats.visit': 'See them on MagangHub',
 
+  'layers.algorithms': 'Algorithms',
+  'layers.algorithms.does': 'Compute the schedule, the metrics, and the reason for each decision',
+  'layers.steps': 'Chart steps',
+  'layers.steps.does': 'Turn the schedule into animation steps',
+  'layers.playback': 'Playback',
+  'layers.playback.does': 'Runs the steps forward, back, or to any point, and saves progress',
+  'layers.interface': 'Interface',
+  'layers.interface.does': 'Shows the Gantt chart, tables, and learning material',
+  'layers.caption':
+    'The four layers of ProcessQueue. The algorithms know nothing about the other three.',
+
   'writing.title': 'Writing',
   'writing.lede': 'Experiments, explanations, and things I had to learn twice.',
   'writing.empty': 'No article is published yet.',
@@ -232,6 +243,17 @@ export const ui = {
     'stats.error': 'Angka dari MagangHub tidak bisa dimuat.',
     'stats.noscript': 'Angka ini dibaca langsung dan membutuhkan JavaScript.',
     'stats.visit': 'Lihat di MagangHub',
+
+    'layers.algorithms': 'Algoritma',
+    'layers.algorithms.does': 'Menghitung jadwal, metrik, dan alasan keputusan',
+    'layers.steps': 'Langkah chart',
+    'layers.steps.does': 'Mengubah jadwal menjadi langkah animasi',
+    'layers.playback': 'Pemutaran',
+    'layers.playback.does': 'Mengatur maju, mundur, lompat, dan data tersimpan',
+    'layers.interface': 'Antarmuka',
+    'layers.interface.does': 'Menampilkan Gantt chart, tabel, dan materi',
+    'layers.caption':
+      'Empat lapisan ProcessQueue. Algoritma tidak tahu apa-apa tentang tiga lapisan lainnya.',
 
     'writing.title': 'Tulisan',
     'writing.lede': 'Eksperimen, penjelasan, dan hal yang harus saya pelajari dua kali.',

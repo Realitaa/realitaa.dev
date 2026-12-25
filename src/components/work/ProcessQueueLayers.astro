@@ -1,0 +1,49 @@
+---
+import type { Locale } from '../../i18n/config';
+import { t } from '../../i18n/utils';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const layers = [
+  { id: 'algorithms', path: 'src/algorithms/' },
+  { id: 'steps', path: 'src/lib/' },
+  { id: 'playback', path: 'src/composables/' },
+  { id: 'interface', path: 'src/components/' },
+] as const;
+---
+
+<figure class="@container">
+  <ol class="m-0! flex list-none! flex-col gap-8 p-0! text-[0.9375rem]/normal @2xl:flex-row @2xl:gap-6">
+    {layers.map(({ id, path }, index) => (
+      <li
+        class:list={[
+          'relative flex flex-1 flex-col gap-2 rounded-md border p-4 @2xl:p-3',
+          index === 0 ? 'border-primary bg-primary text-on-primary' : 'border-border bg-surface',
+        ]}
+      >
+        <strong class="text-[1.0625rem] leading-snug font-semibold">
+          {t(locale, `layers.${id}`)}
+        </strong>
+        <span class="font-mono text-[0.8125rem]">{path}</span>
+        <span>{t(locale, `layers.${id}.does`)}</span>
+        {index > 0 && (
+          <svg
+            class="absolute -top-6.5 left-1/2 size-5 -translate-x-1/2 rotate-90 text-primary @2xl:top-1/2 @2xl:-left-3 @2xl:-translate-y-1/2 @2xl:rotate-0"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <path d="M2 10h15M12 5l5 5-5 5" />
+          </svg>
+        )}
+      </li>
+    ))}
+  </ol>
+  <figcaption>{t(locale, 'layers.caption')}</figcaption>
+</figure>
