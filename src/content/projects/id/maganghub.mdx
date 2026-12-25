@@ -4,7 +4,7 @@ slug: maganghub
 translationKey: maganghub
 locale: id
 summary: 'Platform magang Program Studi Ilmu Komputer Universitas Negeri Medan, dari membentuk kelompok sampai menerima sertifikat.'
-problem: 'Magang melibatkan mahasiswa, staf prodi, dan perusahaan, dengan surat dan keputusan yang berpindah di antara mereka. Setiap tahap bergantung pada tahap sebelumnya.'
+problem: 'Pengajuan magang dulu berjalan lewat diskusi berulang di kantor prodi. Berkasnya bisa tercecer, dan kegiatan magang tidak bisa dipantau.'
 contribution: 'Saya merancang dan membangun seluruh aplikasinya: model data, alur kerja, antarmuka, pengujian, dan deployment.'
 category: 'Aplikasi web'
 technologies: ['Laravel', 'PHP', 'Vue', 'TypeScript', 'Inertia.js', 'Tailwind CSS', 'Firebase']
@@ -14,7 +14,7 @@ role: 'Pengembang tunggal'
 status: 'Digunakan'
 startDate: 2026-06-16
 liveUrl: https://maganghub.csunimed.com
-coverImage: ../../../assets/projects/maganghub.png
+coverImage: ../../../assets/projects/maganghub/landing.webp
 order: 1
 ---
 
@@ -28,11 +28,25 @@ MagangHub menjalankan proses magang di Program Studi Ilmu Komputer Universitas N
 
 ## Masalah
 
-Ada tiga pihak dalam magang, tetapi hanya dua yang memakai sistem. Kelompok mengirim pengajuan, staf menyetujui, lalu surat permohonan dibawa ke perusahaan. Perusahaan membalas dengan suratnya sendiri, dan kadang hanya menerima sebagian anggota. Aplikasi harus tetap benar, padahal keputusan utamanya terjadi di luar sistem.
+Sebelum ada MagangHub, mahasiswa harus datang ke kantor program studi untuk mengajukan magang. Mereka menyebutkan tempat tujuannya, lalu mendiskusikannya di sana. Kalau tempat atau kegiatannya tidak sesuai dengan bidang Ilmu Komputer, mereka harus mencari tempat lain dan kembali untuk diskusi berikutnya.
+
+Itu terjadi setiap tahun, di setiap angkatan, padahal ketua program studi juga punya pekerjaan lain untuk diurus. Surat pengajuan dan balasan perusahaan bisa tercecer. Setelah magang dimulai, tidak ada cara untuk memantau kegiatan mahasiswa.
+
+Belum lagi kasus yang tidak berjalan sesuai rencana. Ada perusahaan yang tak kunjung membalas, ada kelompok yang berganti tujuan, dan ada data pengajuan yang harus diubah mengikuti ketentuan di tempat magang.
 
 ## Peran dan kontribusi
 
-Saya mengerjakannya sendiri: memodelkan alurnya, menulis back-end dan antarmukanya, serta menyiapkan pengujian dan deployment.
+Saya satu-satunya pengembang. Saya memodelkan alurnya, menulis back-end dan antarmukanya, serta menyiapkan pengujian dan deployment.
+
+Kepala Program Studi Ilmu Komputer ikut terlibat selama pengembangan. Masukannya tentang sistem menjadi spesifikasi, dan alur bisnis magang yang dijalankan MagangHub juga dievaluasi olehnya.
+
+## Dua sisi aplikasi
+
+Mahasiswa dan staf mengurus magang yang sama, tetapi kebutuhannya berbeda. Mahasiswa membuka halaman kelompoknya dan melihat sudah sampai di mana. Staf memulai dari semua hal yang menunggu ditangani.
+
+![Halaman kelompok mahasiswa berisi sertifikat magang, status kelompok, dan data perusahaan](../../../assets/projects/maganghub/student-dashboard.webp 'Sisi mahasiswa: kelompok, statusnya, dan sertifikat setelah magang selesai. Data pada gambar adalah data contoh.')
+
+![Dashboard staf berisi jumlah total, daftar pengajuan yang perlu ditangani, serta grafik status kelompok dan mahasiswa](../../../assets/projects/maganghub/staff-dashboard.webp 'Sisi staf: yang perlu ditangani lebih dulu, lalu sebaran semua kelompok di setiap status. Data pada gambar adalah data contoh.')
 
 ## Arsitektur
 
@@ -42,16 +56,49 @@ Ekspor logbook ke DOCX dan pengiriman notifikasi push berjalan sebagai job di an
 
 ## Keputusan teknis
 
-**Satu kelompok hanya punya satu status.** Delapan status mencakup perjalanan dari pembentukan sampai selesai magang, dan setiap perpindahan punya pelaku serta syarat yang jelas. Konsekuensinya, setiap pengecualian butuh aturan sendiri, misalnya saat perusahaan menerima dua dari empat anggota.
+**Perjalanan magang diubah menjadi delapan status.** Semua bagian lain bergantung pada keputusan ini. Setiap kelompok selalu berada di tepat satu tahap, mirip paket yang sedang dilacak, sehingga mahasiswa dan staf melihat jawaban yang sama untuk pertanyaan "sekarang sudah sampai mana?".
 
-**Peninjauan mengunci baris yang diubah.** Dua staf bisa membuka pengajuan yang sama. Setiap keputusan berjalan dalam transaksi basis data yang mengunci pengajuan itu dan memeriksa ulang statusnya. Keputusan kedua akan ditolak, bukan menimpa yang pertama.
+| Status               | Artinya                                            | Yang memajukannya                            |
+| -------------------- | -------------------------------------------------- | -------------------------------------------- |
+| Pembentukan          | Anggota bergabung dan ketua mengisi rencana magang | Ketua mengirim pengajuan                     |
+| Diajukan             | Anggota dikunci selama staf meninjau               | Staf menyetujui                              |
+| Surat Terbit         | Surat permohonan sudah siap                        | Staf menyerahkan surat dan menandai kelompok |
+| Mengajukan           | Kelompok menunggu jawaban perusahaan               | Ketua mengunggah surat balasan               |
+| Review LoA           | Staf memeriksa surat balasan perusahaan            | Staf mencatat keputusan untuk tiap anggota   |
+| Administrasi Selesai | Minimal satu anggota diterima                      | Tanggal mulai tiba                           |
+| Sedang Magang        | Mahasiswa mengisi logbook harian beserta foto      | Tanggal selesai terlewati                    |
+| Selesai Magang       | Logbook ditutup dan sertifikat tersedia            | Tidak ada, ini tahap terakhir                |
+
+Status juga menentukan apa yang boleh dilakukan. Anggota hanya bisa keluar saat kelompok masih dibentuk, surat balasan baru bisa diunggah setelah kelompok mulai mengajukan, dan logbook hanya terbuka bagi kelompok yang diterima selama tanggal magangnya. Dua perpindahan terakhir berjalan sendiri lewat pemeriksaan setiap malam.
+
+**Notifikasi dikirim lewat Firebase Cloud Messaging.** Layanan ini mengirim notifikasi ke ponsel atau browser tanpa biaya per pesan, tidak seperti SMS gateway. Mahasiswa diberi tahu saat magangnya dimulai atau logbook hari itu masih kosong, staf diberi tahu saat ada pengajuan masuk, dan prodi tidak mendapat tagihan tambahan.
+
+**Satu pengajuan tidak bisa diputuskan dua kali.** Dua staf bisa saja membuka pengajuan yang sama. Keputusan pertama mengunci pengajuan itu dan mengubah statusnya, lalu keputusan kedua ditolak, bukan menimpa yang pertama.
 
 **Surat dibuat dari template Word.** Staf mengunggah berkas DOCX berisi placeholder, jadi kalimat suratnya bisa diubah tanpa menunggu rilis baru.
 
 ## Tantangan
 
-Penerimaan sebagian memengaruhi hampir semua bagian. Saat perusahaan menolak beberapa anggota, anggota lain harus bisa lanjut, sementara yang ditolak bebas bergabung ke kelompok lain. Jika semuanya ditolak, staf memilih antara mengembalikan kelompok ke tahap awal atau membubarkannya.
+Bagian terberat adalah mengubah proses yang tadinya berjalan lewat obrolan menjadi sistem yang hanya mengenal aturan. Di kantor, kasus yang janggal bisa diselesaikan dengan berbicara. Di perangkat lunak, jawabannya harus sudah ditulis lebih dulu. Aturan yang terlalu longgar akan mengembalikan kekacauan lama, sedangkan aturan yang terlalu ketat membuat kelompok buntu begitu ada kejadian di luar kebiasaan.
+
+Jalan tengahnya adalah menjaga alur utama tetap tegas, lalu memberi jalan keluar untuk setiap pengecualian yang sudah diketahui:
+
+- **Tempat magang tidak sesuai bidang.** Staf menolak pengajuan dan wajib menulis alasannya. Kelompok kembali ke tahap awal dengan data yang masih utuh, jadi tinggal diperbaiki dan diajukan lagi.
+- **Perusahaan tak kunjung membalas, atau kelompok berganti tujuan.** Staf bisa mengembalikan kelompok ke tahap awal untuk mengajukan ke tempat lain, tanpa membentuk kelompok baru.
+- **Data harus berubah setelah diajukan.** Mahasiswa tidak bisa lagi mengubahnya, tetapi staf bisa.
+- **Perusahaan hanya menerima sebagian anggota.** Staf mencatat keputusan untuk tiap anggota. Yang diterima tetap lanjut, dengan ketua baru kalau ketua lamanya ditolak. Yang ditolak diberi tahu alasannya dan bebas bergabung ke kelompok lain.
+- **Perusahaan menolak semuanya.** Staf memilih antara mengembalikan kelompok ke tahap awal atau membubarkannya.
+
+Untuk kasus yang belum terpikirkan, staf bisa memindahkan kelompok ke status mana pun secara manual. Perubahannya tercatat di riwayat kelompok, sehingga sistem bisa menyesuaikan diri tanpa kehilangan jejak.
 
 ## Hasil
 
-MagangHub sudah dipakai oleh prodi. Angka di bagian atas halaman ini dibaca dari statistik publiknya saat halaman dibuka.
+Statistik publik di bagian atas halaman ini dibaca langsung dari MagangHub. Di balik setiap angka ada mahasiswa, kelompok, atau perusahaan yang dulu berarti satu wawancara lagi di kantor.
+
+Bagi mahasiswa, pengajuan kini dimulai dari ponsel, bukan dari wawancara. Mereka tetap datang ke kantor, tetapi hanya untuk mencetak surat atau mendiskusikan kendala dan rencana magangnya. Mereka juga bisa melihat sudah sampai di tahap mana, dan penolakan datang bersama alasan serta kesempatan untuk mencoba lagi. Menunggu jawaban perusahaan tetaplah menunggu, tetapi mereka tidak perlu lagi cemas apakah pengajuannya hilang atau terlupakan.
+
+Bagi prodi, administrasi menjadi lebih ringan. Pengajuan, surat, dan balasan ada di satu tempat, dan logbook memperlihatkan kegiatan mahasiswa selama mereka di luar kampus. Ketua program studi tidak perlu lagi mewawancarai setiap kelompok, lalu mengulanginya setiap kali ada yang tidak sesuai. Waktu diskusi bisa dipakai untuk mahasiswa yang memang membutuhkannya.
+
+Pengalaman satu kelompok menunjukkan artinya dalam praktik. Selama sebulan mereka menunggu surat balasan yang tak kunjung datang, sementara jadwal mata kuliah magang wajib terus berjalan. Mereka lalu membuat pernyataan mundur dari perusahaan itu dan meminta dikembalikan ke tahap Pembentukan. Setelah ditinjau ketua program studi, status kelompoknya dikembalikan. Beberapa hari kemudian mereka mengulang prosesnya, dan kini administrasi magang mereka sudah selesai.
+
+Angkatan berikutnya juga tidak perlu memulai dari nol. Prosesnya tidak lagi hanya tersimpan di ingatan beberapa orang, jadi sudah siap saat mereka datang.

@@ -4,7 +4,7 @@ slug: maganghub
 translationKey: maganghub
 locale: en
 summary: 'The internship platform of the Computer Science program at Universitas Negeri Medan, from forming a group to the final certificate.'
-problem: 'An internship passes through students, staff, and a company, with letters and decisions moving between them. Each step depends on the one before it.'
+problem: 'Students applied for internships through repeated discussions at the program office. Papers got lost, and nobody could follow an internship once it began.'
 contribution: 'I designed and built the whole application: the data model, the workflow, the interface, the tests, and the deployment.'
 category: 'Web application'
 technologies: ['Laravel', 'PHP', 'Vue', 'TypeScript', 'Inertia.js', 'Tailwind CSS', 'Firebase']
@@ -14,7 +14,7 @@ role: 'Sole developer'
 status: 'In use'
 startDate: 2026-06-16
 liveUrl: https://maganghub.csunimed.com
-coverImage: ../../../assets/projects/maganghub.png
+coverImage: ../../../assets/projects/maganghub/landing.webp
 order: 1
 ---
 
@@ -28,11 +28,25 @@ MagangHub runs the internship process of the Computer Science program at Univers
 
 ## Problem
 
-An internship involves three parties, and only two of them use the system. A group submits its plan, staff approve it, and a letter goes to the company on paper. The company answers with a letter of its own, sometimes accepting only part of the group. The application has to stay correct while the real decision happens outside it.
+Before MagangHub, applying for an internship meant going to the program office. Students named the company they had in mind and discussed it there. If the company or the work did not fit Computer Science, they had to find another place and come back for another discussion.
+
+This happened every year, with every new class, and the head of the program had a program to run as well. Application letters and company replies could get lost along the way, and nobody had a way to follow what students did once their internship began.
+
+Then there were the cases that did not go to plan. A company never replied. A group changed its destination. An application had to be edited to meet the requirements of the company.
 
 ## Role and contribution
 
 I am the only developer. I modelled the workflow, wrote the back end and the interface, and set up testing and deployment.
+
+The Head of the Computer Science program was involved throughout the development. Their feedback on the system became its specification, and they evaluated the internship process that MagangHub follows.
+
+## Two sides of the application
+
+Students and staff work on the same internship, but they need different things from it. A student opens the page of their own group and sees where it stands. Staff start from everything that is waiting for them.
+
+![Group page of a student, with an internship certificate, the group status, and the company details](../../../assets/projects/maganghub/student-dashboard.webp 'The student side: the group, its status, and a certificate once the internship is over. The data shown is sample data.')
+
+![Staff dashboard with totals, a list of applications to handle, and charts of group and student status](../../../assets/projects/maganghub/staff-dashboard.webp 'The staff side: what needs attention first, then how all groups are spread over the statuses. The data shown is sample data.')
 
 ## Architecture
 
@@ -42,16 +56,49 @@ Exporting a logbook to DOCX and sending push notifications run as queued jobs. S
 
 ## Engineering decisions
 
-**A group has one status at a time.** Eight statuses cover the path from forming a group to finishing the internship, and each transition has a defined actor and condition. The cost is that every exception, such as a company accepting two members out of four, needs its own rule.
+**The internship became eight statuses.** This was the decision everything else depends on. Every group is at exactly one stage, much like a parcel being tracked, so students and staff see the same answer to "where are we now?".
 
-**Reviews lock the row they change.** Two staff members can open the same application. Each decision runs in a database transaction that locks the application and checks its status again, so the second decision is refused instead of overwriting the first.
+| Status                  | What it means                                      | What moves it forward                 |
+| ----------------------- | -------------------------------------------------- | ------------------------------------- |
+| Forming                 | Members join and the leader fills in the plan      | The leader submits the application    |
+| Submitted               | Members are locked while staff review              | Staff approve it                      |
+| Letter issued           | The application letter is ready                    | Staff hand it over and mark the group |
+| Applying                | The group waits for the company                    | The leader uploads the reply          |
+| Reply under review      | Staff read the reply from the company              | Staff record a decision per member    |
+| Administration complete | At least one member is accepted                    | The start date arrives                |
+| On internship           | Students write a logbook entry with a photo daily  | The end date passes                   |
+| Completed               | The logbook is closed and the certificate is ready | Nothing, this is the end              |
+
+The status also decides what people may do. Members can only leave while the group is forming, a reply can only be uploaded after the group has started applying, and the logbook opens only for an accepted group within its internship dates. The last two moves happen by themselves, from a check that runs every night.
+
+**Notifications go through Firebase Cloud Messaging.** It sends push notifications to a phone or browser without a fee per message, unlike an SMS gateway. Students are told when their internship starts or when the logbook for the day is still empty, and staff are told when an application comes in, without adding a bill for the program.
+
+**Two staff members cannot decide the same application twice.** Both may have it open at the same time. The first decision locks the application and changes its status, and the second one is refused instead of overwriting the first.
 
 **Letters come from a Word template.** Staff upload a DOCX file with placeholders and can change the wording without waiting for a release.
 
 ## Challenges
 
-Partial acceptance touches almost everything. When a company turns down some members, the others must continue while the rejected students become free to join another group. When everyone is rejected, staff choose between returning the group to its first stage and dissolving it.
+The heaviest part was turning a process that used to run on conversation into a system that only knows rules. In an office, people can settle an odd case by talking. Software needs the answer written down beforehand. Rules that are too loose bring the old mess back, and rules that are too strict leave a group stuck the first time something unusual happens.
+
+The way through was to keep the main path firm and give each known exception its own way out:
+
+- **The place does not fit the field of study.** Staff reject the application with a required reason. The group returns to the first stage with its data intact, so it can revise and submit again.
+- **The company never replies, or the group changes destination.** Staff can return the group to the first stage, where it applies somewhere else without forming a new group.
+- **The details have to change after submission.** Students can no longer edit them, but staff can.
+- **The company accepts only some members.** Staff decide for each member. Those accepted continue, with a new leader if the old one was turned down, and the others are told why and are free to join another group.
+- **The company rejects everyone.** Staff choose between returning the group to the first stage and dissolving it.
+
+For a case nobody predicted, staff can move a group to any status by hand. The change is written to the history of the group, so the system can bend without losing track of what happened.
 
 ## Results
 
-The program uses MagangHub today. The figures at the top of this page are read from its public statistics when you open the page.
+The public statistics at the top of this page are read live from MagangHub. Behind every number is a student, a group, or a company that would once have meant another interview at the office.
+
+For students, an application now starts from a phone instead of an interview. They still come to the office, but only to have the letter printed or to discuss a problem or their plans. They can see which stage they are at, and a rejection comes with a reason and a way to try again. Waiting for a company is still waiting, but they no longer have to wonder whether their application was lost or forgotten.
+
+For the program, the administration is lighter. Applications, letters, and replies are in one place, and the logbooks show what students are doing while they are away. The head of the program no longer interviews every group, and then interviews it again whenever something does not fit. Discussions are for the students who need one.
+
+One group shows what that means in practice. They waited a month for a reply that never came, while the schedule of their compulsory internship course kept moving. They wrote a statement withdrawing from that company and asking to return to the forming stage. The head of the program reviewed it, and the group was moved back. A few days later they went through the process again, and their internship administration is now complete.
+
+The next class will not start from zero either. The process no longer lives in the memory of a few people, so it is ready when they arrive.
