@@ -14,7 +14,7 @@ role: 'Sole developer in a research team'
 status: 'Research trial'
 startDate: 2026-04-15
 liveUrl: https://ecrivai.csunimed.com
-coverImage: ../../../assets/projects/ecrivaai/landing.png
+coverImage: ../../../assets/projects/ecrivaai/landing.webp
 order: 2
 ---
 

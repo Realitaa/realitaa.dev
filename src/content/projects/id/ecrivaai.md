@@ -14,7 +14,7 @@ role: 'Pengembang tunggal dalam tim riset'
 status: 'Uji coba penelitian'
 startDate: 2026-04-15
 liveUrl: https://ecrivai.csunimed.com
-coverImage: ../../../assets/projects/ecrivaai/landing.png
+coverImage: ../../../assets/projects/ecrivaai/landing.webp
 order: 2
 ---
 
