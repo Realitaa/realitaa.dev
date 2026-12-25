@@ -7,6 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "cards": "node scripts/cards.ts",
     "lint": "oxlint . && eslint .",
     "lint:ox": "oxlint .",
     "lint:eslint": "eslint .",

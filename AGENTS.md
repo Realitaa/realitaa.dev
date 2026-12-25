@@ -15,6 +15,7 @@ Use pnpm. Node >= 22.23.4.
 
 - `pnpm astro dev --background`: start the dev server. Always use background mode, then manage it with `pnpm astro dev status`, `logs`, or `stop`.
 - `pnpm build`: production build to `dist/`. `pnpm preview` serves it.
+- `pnpm cards [filter]`: write the social cards to `cards/` (git-ignored) to check them. The build makes its own, so never commit these.
 - `pnpm lint`: oxlint, then eslint. Run one with `pnpm lint:ox` or `pnpm lint:eslint`.
 - `pnpm format` / `pnpm format:check`: oxfmt, write or check.
 

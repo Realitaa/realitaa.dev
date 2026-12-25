@@ -30,6 +30,7 @@ The site opens at `http://localhost:4321`.
 | `pnpm dev`          | Start the development server             |
 | `pnpm build`        | Build the site and both CVs into `dist/` |
 | `pnpm preview`      | Serve the finished build                 |
+| `pnpm cards`        | Write the social cards to `cards/`       |
 | `pnpm lint`         | Run oxlint, then ESLint                  |
 | `pnpm format`       | Format the files with oxfmt              |
 | `pnpm format:check` | Check the formatting without changes     |
@@ -63,6 +64,8 @@ src/
 ```
 
 **The CV** is edited in [src/resume/content.ts](src/resume/content.ts). Each language must fit on one page, or the build fails.
+
+**Social cards**, the images shown when a link is shared, need no editing. Every build makes one for each page from its title. To see them first, run `pnpm cards`, or `pnpm cards maganghub` for the pages with that word in their path. The design is in [src/pages/og/[...path].png.ts](src/pages/og/%5B...path%5D.png.ts).
 
 **Interface text** goes in [src/i18n/ui.ts](src/i18n/ui.ts), in both languages.
 
