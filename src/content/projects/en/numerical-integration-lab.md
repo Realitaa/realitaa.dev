@@ -16,7 +16,7 @@ startDate: 2026-10-27
 repositoryUrl: https://github.com/Realitaa/numerical-integration-lab
 liveUrl: https://numerical-integration-lab.realitaa.dev
 coverImage: ../../../assets/projects/numerical.png
-order: 6
+order: 7
 ---
 
 ## Overview

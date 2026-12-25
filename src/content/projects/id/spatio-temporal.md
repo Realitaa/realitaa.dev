@@ -13,7 +13,7 @@ draft: false
 role: 'Pengembang tunggal'
 startDate: 2026-04-05
 repositoryUrl: https://github.com/Realitaa/spatio-temporal
-order: 5
+order: 6
 ---
 
 ## Gambaran umum

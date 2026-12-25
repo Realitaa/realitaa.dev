@@ -16,7 +16,7 @@ startDate: 2026-12-02
 repositoryUrl: https://github.com/Realitaa/processqueue-scheduler
 liveUrl: https://processqueue.realitaa.dev
 coverImage: ../../../assets/projects/processqueue.png
-order: 2
+order: 3
 ---
 
 ## Overview
