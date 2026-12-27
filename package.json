@@ -15,9 +15,9 @@
     "format:check": "oxfmt --check ."
   },
   "dependencies": {
-    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/markdown-satteri": "^0.5.1",
     "@astrojs/mdx": "^8.2.1",
-    "@iconify-json/devicon": "^1.2.93",
+    "@iconify-json/devicon": "^1.2.95",
     "@iconify-json/logos": "^1.2.21",
     "@iconify-json/material-icon-theme": "^1.2.78",
     "@iconify-json/meteor-icons": "^1.2.12",
