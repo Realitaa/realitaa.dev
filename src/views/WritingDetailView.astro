@@ -60,13 +60,11 @@ const contents = headings.filter(({ depth }) => depth === 2);
           </h2>
           <ul class="mt-2">
             {contents.map(({ slug, text }) => (
-              <li>
-                <a
-                  href={`#${slug}`}
-                  class="inline-flex min-h-11 items-center link-line link-line-middle lg:min-h-9"
-                >
+              <li class="relative py-2.5 lg:py-1.5">
+                <a href={`#${slug}`} class="link-line after:absolute after:inset-0">
                   {text}
-                  <PaperIcon class="link-mark" />
+                  {/* Out of the flow, so opening it cannot wrap a full line and shift the list. */}
+                  <PaperIcon class="absolute link-mark mt-1" />
                 </a>
               </li>
             ))}
