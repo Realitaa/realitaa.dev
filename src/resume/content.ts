@@ -21,7 +21,7 @@ interface Resume {
 const url = {
   maganghub: 'https://maganghub.csunimed.com',
   ecrivaai: 'https://ecrivai.csunimed.com',
-  processqueue: 'https://processqueue.realitaa.dev',
+  classtime: 'https://classtime.realitaa.dev',
   ytdp: 'https://github.com/Realitaa/YouTubeDiscordPresence',
   floodevac: 'https://github.com/Realitaa/floodevac',
   dicodingExpert: 'https://www.dicoding.com/certificates/JMZVV5DYRZN9',
@@ -57,11 +57,11 @@ export const resume: Record<Locale, Resume> = {
           'Essay assessment platform for a research project by lecturers at Universitas Negeri Medan. AI gives the first feedback against the rubric of the teacher, who adds their own scores. Queued jobs call Gemini and retry failed responses, so students never wait on one long request. Sole developer. Laravel, Vue, TypeScript, Gemini API.',
       },
       {
-        title: 'ProcessQueue Scheduler',
-        aside: '2026, online',
-        url: url.processqueue,
+        title: 'ClassTime',
+        aside: '2026, in use',
+        url: url.classtime,
         detail:
-          'CPU scheduling playground, built for an Operating Systems course, that animates seven algorithms and explains each decision. One animated Gantt chart plays all seven, and the scheduling logic is tested without a browser. Vue, TypeScript, Anime.js, Vitest.',
+          'Timetable site for one university class that stays correct when classes are moved, cancelled, or switched to online. The server refuses changes that overlap another class, and students can opt in to push notifications. Sole developer. Nuxt, TypeScript, Cloudflare Workers, D1, Firebase.',
       },
       {
         title: 'YouTubeDiscordPresence (fork)',
@@ -157,11 +157,11 @@ export const resume: Record<Locale, Resume> = {
           'Platform penilaian esai untuk penelitian dosen Universitas Negeri Medan. AI memberi umpan balik pertama berdasarkan rubrik guru, lalu guru menambahkan nilainya sendiri. Gemini dipanggil lewat antrean yang mengulang respons gagal, jadi siswa tidak menunggu satu request panjang. Pengembang tunggal. Laravel, Vue, TypeScript, Gemini API.',
       },
       {
-        title: 'ProcessQueue Scheduler',
-        aside: '2026, daring',
-        url: url.processqueue,
+        title: 'ClassTime',
+        aside: '2026, digunakan',
+        url: url.classtime,
         detail:
-          'Simulator penjadwalan CPU untuk mata kuliah Sistem Operasi, yang menganimasikan tujuh algoritma dan menjelaskan setiap keputusannya. Satu Gantt chart beranimasi dipakai ketujuhnya, dan logika penjadwalannya diuji tanpa browser. Vue, TypeScript, Anime.js, Vitest.',
+          'Situs jadwal satu kelas kuliah yang tetap benar saat kuliah dipindah, ditiadakan, atau menjadi daring. Server menolak perubahan yang bentrok dengan kuliah lain, dan mahasiswa bisa menyalakan notifikasi push. Pengembang tunggal. Nuxt, TypeScript, Cloudflare Workers, D1, Firebase.',
       },
       {
         title: 'YouTubeDiscordPresence (fork)',
