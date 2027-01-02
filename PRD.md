@@ -96,6 +96,7 @@ Build-time integrity:
 - `hreflang` alternates for translated pages. No duplicate canonicals across locales.
 - Every URL ends in a slash, the form the host serves without a redirect.
 - Build-time `sitemap.xml` and `robots.txt`. The sitemap lists indexed pages only.
+- Build-time `llms.txt`: a summary of the site for AI agents, with links to the indexed pages in both languages.
 - `noindex`: sample content, credential detail pages (a few facts the credentials list already has), and the writing list while it is empty.
 - Every page has its own social card, a 1200x630 image made at build time.
 - Structured data only where accurate: the site and its owner on the homepage, a profile page on About, breadcrumbs on detail pages, and article data once an article is published.
