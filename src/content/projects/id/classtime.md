@@ -15,8 +15,10 @@ technologies:
     'Tailwind CSS',
     'Cloudflare Workers',
     'Cloudflare D1',
+    'Cloudflare R2',
     'Drizzle ORM',
     'Firebase',
+    'WebAssembly',
   ]
 featured: true
 draft: false
@@ -33,7 +35,7 @@ order: 3
 
 ClassTime adalah situs jadwal kuliah untuk satu kelas, PSIK25B. Judul besar di berandanya adalah kuliah berikutnya, lengkap dengan jam dan ruangnya. Di bawahnya ada perubahan untuk minggu ini dan minggu depan, lalu jadwalnya sendiri. Mahasiswa tidak perlu akun, dan notifikasi bisa dinyalakan di setiap perangkat.
 
-Pengurus kelas memperbarui datanya: jadwal, tugas, event, hari libur, dan kontak dosen.
+Pengurus kelas memperbarui datanya: jadwal, tugas, event, hari libur, dan kontak dosen. Mereka juga bisa mengubah rekaman kuliah menjadi teks, lalu mengambil tugas dan event dari sana.
 
 ## Masalah
 
@@ -57,7 +59,7 @@ Saya merancang ulang model datanya dan membangun kembali antarmukanya berdasarka
 
 ## Arsitektur
 
-ClassTime adalah aplikasi Nuxt yang berjalan di Cloudflare Workers, dengan data di D1, database SQLite milik Cloudflare. Aplikasinya bisa dipasang sebagai PWA dan menyimpan jadwal terakhir di perangkat untuk dipakai saat koneksi terputus.
+ClassTime adalah aplikasi Nuxt yang berjalan di Cloudflare Workers, dengan data di D1, database SQLite milik Cloudflare, dan gambar di R2. Aplikasinya bisa dipasang sebagai PWA dan menyimpan jadwal terakhir di perangkat untuk dipakai saat koneksi terputus.
 
 Logika jadwalnya berupa kumpulan fungsi yang tidak bergantung pada database maupun antarmuka. Fungsi itu menerima jadwal rutin beserta perubahannya, lalu mengembalikan satu minggu yang sudah jadi. Beranda, pratinjau untuk pengurus, dan pemeriksaan bentrok di server memanggil fungsi yang sama, sehingga pratinjaunya sesuai dengan yang disimpan.
 
@@ -66,6 +68,12 @@ Logika jadwalnya berupa kumpulan fungsi yang tidak bergantung pada database maup
 Jadwal yang berubah hanya berguna bagi mahasiswa yang membuka situsnya, jadi ClassTime juga mengirimkan perubahannya. Notifikasi dinyalakan per perangkat, dan isinya bisa dipilih: perubahan jadwal, tugas, event, dan info baru, pengingat 30 menit sebelum kuliah, serta pengingat pada sore hari sebelum tenggat.
 
 Saat pengurus menyimpan perubahan, server menulis pesannya ke antrean di D1 dan mengirimnya lewat Firebase Cloud Messaging. Service worker di browser menampilkannya, bahkan saat situsnya tertutup. Mahasiswa tidak punya akun, jadi server hanya menyimpan ID perangkat dan topik yang dipilih.
+
+### Dari rekaman menjadi tugas
+
+Pengurus bisa memilih rekaman kuliah berupa audio atau video, dalam bahasa Indonesia atau Inggris, dan mendapatkan teksnya. Teks itu bisa dimasukkan sendiri ke mata kuliahnya, atau model AI menyarankan tugas, event, dan info yang disebut di dalamnya. Tidak ada yang tersimpan sebelum pengurus meninjau sarannya.
+
+Pengenalan suaranya berjalan di perangkat pengurus dengan [tinyasr](https://github.com/dkaraush/tinyasr), mesin open source yang dikompilasi ke WebAssembly. Model bahasanya sekitar 35 MB, diambil dari R2, dan tetap tersimpan di browser setelah unduhan pertama. Untuk sarannya, ClassTime bisa memakai layanan apa pun yang mengikuti format API OpenAI.
 
 ## Keputusan teknis
 
@@ -81,13 +89,21 @@ Saat pengurus menyimpan perubahan, server menulis pesannya ke antrean di D1 dan 
 
 **Setiap sinkronisasi hari libur ditinjau pengurus.** Data libur nasional dan cuti bersama berasal dari [Tanggal Merah](https://upset.dev/tanggalmerah), API gratis buatan upset.dev. ClassTime membandingkan daftarnya dengan yang tersimpan, lalu pengurus memilih perbedaan mana yang diterapkan. Hari libur yang ditambahkan sendiri oleh pengurus tidak ikut berubah.
 
+**Rekaman tidak keluar dari perangkat.** Rekaman kuliah memuat suara dosen dan seisi kelas, dan ClassTime tidak pernah mengunggahnya. Hanya teksnya yang dikirim ke layanan AI, itu pun saat pengurus meminta saran.
+
+**Saran AI harus menunjukkan sumbernya.** Setiap saran disertai kutipan dari transkrip, dan server menandai kutipan yang tidak ditemukan di sana. Tanggal yang tidak pernah disebut dibiarkan kosong dan tanggal yang tidak valid dihapus, supaya pengurus yang mengisinya. Model juga menerima daftar pertemuan berikutnya dan entri yang sudah ada, sehingga bisa mengartikan "Kamis depan" dan diminta tidak menyarankan tugas yang sama dua kali.
+
+**Foto dibersihkan sebelum diunggah.** Foto di rincian tugas diperkecil dulu oleh browser, dan data lokasinya ikut terbuang. Sekali sehari, sebuah job menghapus gambar yang umurnya lebih dari seminggu dan sudah tidak dipakai.
+
 ## Tantangan
 
-Logika jadwal baru separuh pekerjaan. Separuhnya lagi adalah membuat aplikasinya muat dalam batas paket gratis Workers.
+Logika jadwal baru separuh pekerjaan. Separuhnya lagi adalah bekerja di dalam batas: paket gratis Workers di server, dan memori ponsel di browser.
 
 **Hashing password terlalu lama untuk server.** Paket gratis memberi waktu CPU 10 ms per request, sedangkan Argon2id dengan kekuatan yang aman butuh beberapa kali lipatnya. Hashing-nya saya pindahkan ke browser, jadi server tidak pernah melihat password dan hanya memeriksa kunci yang dibuat darinya. [Baca selengkapnya tentang cara login ini bekerja dan konsekuensinya](../../writing/hashing-password-di-browser/).
 
 **Satu notifikasi berarti satu request per perangkat.** Firebase Cloud Messaging menerima setiap perangkat secara terpisah, sedangkan Workers membatasi jumlah request dalam sekali jalan. Karena itu pesan masuk dulu ke antrean di D1. Empat puluh perangkat pertama langsung dikirimi, lalu sebuah job yang berjalan setiap menit mengirim sisanya dan mencoba lagi yang gagal.
+
+**Rekaman panjang tidak muat di memori sekaligus.** Audio yang sudah didekode jauh lebih besar daripada berkas asalnya. Karena itu ClassTime mendekode sebagian besar format dalam potongan lima detik, lalu mengirimnya satu per satu ke Web Worker. Potongan berikutnya menunggu yang sebelumnya selesai, dan halamannya tetap lancar selama teksnya bermunculan. Beberapa format yang hanya bisa didekode browser sekaligus tetap membutuhkan memori untuk seluruhnya.
 
 ## Hasil
 
